@@ -10,7 +10,7 @@ const boxOf=el=>{const r=el.getBoundingClientRect();return SC.rot?{left:r.top,to
 const isPhone=()=>UI.touch&&Math.min(innerWidth,innerHeight)<=600;
 function fitScreen(){const W=innerWidth,H=innerHeight,b=document.body,s=b.style;SC.rot=isPhone()&&UI.side&&H>W;SC.w=SC.rot?H:W;SC.h=SC.rot?W:H;
   s.width=SC.rot?H+'px':'';s.height=SC.rot?W+'px':'';s.transform=SC.rot?`translateX(${W}px) rotate(90deg)`:'';b.classList.toggle('side',SC.rot);s.setProperty('--w',SC.w/100+'px');s.setProperty('--h',SC.h/100+'px');
-  b.classList.toggle('w1180',SC.w<=1180);b.classList.toggle('w900',SC.w<=900);b.classList.toggle('w700',SC.w<=700);b.classList.toggle('short',SC.h<=520);b.classList.toggle('port',SC.h>SC.w&&SC.w<=600);resize()}
+  const c=UI.touch&&(isPhone()||SC.w<=900);if(c!==!!UI.compact){UI.compact=c;b.classList.toggle('compact',c);if(G&&!$('tech').hidden)techDraw()}b.classList.toggle('w1180',SC.w<=1180);b.classList.toggle('w640',SC.w<=640);b.classList.toggle('w900',SC.w<=900);b.classList.toggle('w700',SC.w<=700);b.classList.toggle('short',SC.h<=520);b.classList.toggle('port',SC.h>SC.w&&SC.w<=600);resize()}
 function resize(){view.width=Math.ceil(SC.w/cam.zoom)+1;view.height=Math.ceil(SC.h/cam.zoom)+1;view.style.width=view.width*cam.zoom+'px';view.style.height=view.height*cam.zoom+'px';clampCam()}
 const vw=()=>SC.w/cam.zoom,vh=()=>SC.h/cam.zoom;
 function clampCam(){if(!G)return;const W=G.n*TILE,V=G.h*TILE,t=TOPH/cam.zoom,b=BOTH/cam.zoom;cam.x=vw()>W?(W-vw())/2:Math.max(0,Math.min(W-vw(),cam.x));cam.y=Math.max(-t,Math.min(Math.max(-t,V-vh()+b),cam.y))}

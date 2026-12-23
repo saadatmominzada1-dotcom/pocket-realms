@@ -33,7 +33,7 @@ press('qArmy',()=>{const a=own(0,e=>isMil(e)&&!DEFS[e.type].covert);if(a.length)
 press('qIdle',nextIdle);press('qArea',()=>{UI.area=!UI.area;if(UI.area)say('Drag a box around your units')});press('qX',()=>{UI.sel.clear();UI.sig='';UI.amove=UI.rallyArm=UI.area=false});
 press('confY',commitTouch);press('confN',()=>{UI.place=null;UI.wall=null});
 /* Android can go full screen and hold the phone in landscape, but only right after a tap, so do it as a match starts. iPhones have no such call and rely on fitScreen. */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#play,#netGo,#netJ,#again,[data-k]'),o=screen.orientation;if(!t||t.dataset.k&&G&&G.time>1||!isPhone()||!UI.side||!o||!o.lock||document.fullscreenElement||!document.documentElement.requestFullscreen)return;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#play,#netGo,#netJ,#again,#techGo'),o=screen.orientation;if(!t||t.id==='techGo'&&G&&G.time>1||!isPhone()||!UI.side||!o||!o.lock||document.fullscreenElement||!document.documentElement.requestFullscreen)return;
   document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>o.lock('landscape')).catch(()=>{})},true);
 /* browsers do not pass a sideways swipe to the action bar on a turned page, so scroll it here. A swipe also cancels the button under the finger. */
 let SW=null;$('acts').addEventListener('pointerdown',e=>{SW=SC.rot?{x:pX(e),s:$('acts').scrollLeft,id:e.pointerId,b:e.target.closest('.act'),on:false}:null});
