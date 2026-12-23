@@ -17,14 +17,15 @@ function signal(id,onMsg,onState){const S={open:false,dead:false},token=code5()+
   S.up=()=>{if(!S.open){S.open=true;tries=0;onState('open')}};S.send=(type,dst,payload)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type,dst,payload}))};S.close=()=>{S.dead=true;clearInterval(hb);try{ws.close()}catch(e){}};go();return S}
 
 /* ---- one direct link to the other device ---- */
-function link(sig,other,initiator,onOpen,onData){const L={other,open:false,last:performance.now(),closed:false},pc=new RTCPeerConnection({iceServers:ICE}),wait=[];let ready=false,buf='';L.pc=pc;
+/* the matchmaking server only relays messages that carry the same fields the PeerJS library sends */
+function link(sig,other,initiator,onOpen,onData,cid){cid=cid||'dc_'+code5().toLowerCase()+code5().toLowerCase();const L={other,cid,open:false,last:performance.now(),closed:false},pc=new RTCPeerConnection({iceServers:ICE}),wait=[];let ready=false,buf='';L.pc=pc;
   const chan=c=>{L.ch=c;c.onopen=()=>{L.open=true;L.last=performance.now();onOpen(L)};c.onclose=()=>{L.open=false};c.onmessage=e=>{L.last=performance.now();const s=String(e.data);buf+=s.slice(1);if(buf.length>4e6)buf='';if(s[0]==='1'){let m=null;try{m=JSON.parse(buf)}catch(x){}buf='';if(m&&!L.closed)onData(m,L)}}};
-  pc.onicecandidate=e=>{if(e.candidate)sig.send('CANDIDATE',other,{candidate:e.candidate})};pc.ondatachannel=e=>chan(e.channel);
+  pc.onicecandidate=e=>{if(e.candidate)sig.send('CANDIDATE',other,{candidate:e.candidate,type:'data',connectionId:cid})};pc.ondatachannel=e=>chan(e.channel);
   const drain=async()=>{ready=true;for(const c of wait.splice(0))try{await pc.addIceCandidate(c)}catch(e){}};
-  L.signal=async m=>{try{if(m.type==='OFFER'){await pc.setRemoteDescription(m.payload.sdp);await drain();await pc.setLocalDescription(await pc.createAnswer());sig.send('ANSWER',other,{sdp:pc.localDescription})}else if(m.type==='ANSWER'){await pc.setRemoteDescription(m.payload.sdp);await drain()}else if(m.type==='CANDIDATE'&&m.payload.candidate){if(ready)await pc.addIceCandidate(m.payload.candidate);else wait.push(m.payload.candidate)}}catch(e){}};
+  L.signal=async m=>{try{if(m.type==='OFFER'){await pc.setRemoteDescription(m.payload.sdp);await drain();await pc.setLocalDescription(await pc.createAnswer());sig.send('ANSWER',other,{sdp:pc.localDescription,type:'data',connectionId:cid})}else if(m.type==='ANSWER'){await pc.setRemoteDescription(m.payload.sdp);await drain()}else if(m.type==='CANDIDATE'&&m.payload.candidate){if(ready)await pc.addIceCandidate(m.payload.candidate);else wait.push(m.payload.candidate)}}catch(e){}};
   L.send=o=>{if(!L.open||L.ch.readyState!=='open')return false;const s=JSON.stringify(o);for(let i=0;i<s.length||!i;i+=15000)L.ch.send((i+15000>=s.length?'1':'0')+s.slice(i,i+15000));return true};
   L.busy=()=>L.ch&&L.ch.bufferedAmount>4e5;L.close=()=>{L.closed=true;L.open=false;try{pc.close()}catch(e){}};
-  if(initiator){chan(pc.createDataChannel('game',{ordered:true}));(async()=>{await pc.setLocalDescription(await pc.createOffer());sig.send('OFFER',other,{sdp:pc.localDescription})})()}return L}
+  if(initiator){chan(pc.createDataChannel('game',{ordered:true}));(async()=>{await pc.setLocalDescription(await pc.createOffer());sig.send('OFFER',other,{sdp:pc.localDescription,type:'data',connectionId:cid,label:cid,reliable:true,serialization:'binary'})})()}return L}
 
 /* ---- packing the world ---- */
 const swp=o=>o===0?1:o===1?0:o;
@@ -64,6 +65,7 @@ function hostStep(){if(NET.role!=='host'||!G)return;const now=performance.now(),
 
 /* ---- guest ---- */
 function guestData(m,L){if(NET.link!==L)return;
+  if(m.k==='full'){if(NET.sig)NET.sig.close();lobby('fail','That match already has two players.');return}
   if(m.k==='old'){lobby('fail','Your versions of the game do not match. Both of you should reload the page.');return}
   if(m.k==='init'){if(!Object.hasOwn(MAPS,m.map))return;const again=NET.role==='guest'&&G&&!G.over&&G.time>0;if(!NET.role){NET.fogWas=UI.fog}NET.role='guest';UI.fog=!!m.fog;const view=again?[cam.x,cam.y,cam.zoom]:null;newGame({map:m.map,net:m});unpackMe(m.p);NET.live=m.live;NET.at=performance.now();if(view){[cam.x,cam.y,cam.zoom]=view;resize()}openMatch(again);return}
   if(m.k==='bye'){friendLeft();return}
@@ -88,11 +90,11 @@ function friendLeft(){if(!G||G.over)return;G.over=true;showEnd(true,'Your friend
 function netStop(){if(NET.link){NET.link.send({k:'bye'});const L=NET.link;setTimeout(()=>L.close(),300)}if(NET.sig)NET.sig.close();clearInterval(NET.iv);clearTimeout(NET.to);if(NET.role==='guest'&&NET.fogWas!==undefined)UI.fog=NET.fogWas;Object.assign(NET,{role:null,link:null,sig:null,live:false,ev:[],fogWas:undefined});banner('');document.body.classList.remove('pvp');if(location.hash.startsWith('#join-'))history.replaceState(null,'',location.pathname+location.search)}
 function toMenu(){netStop();if(G)G.over=true;for(const k of['tech','end','set','net'])$(k).hidden=true;UI.paused=true;$('menu').hidden=false;menu()}
 function lobby(state,text){$('net').hidden=false;$('netT').textContent=state==='join'?'You have been challenged!':'Challenge a friend';$('netP').textContent=text;$('netLink').hidden=state!=='wait';$('netGo').hidden=state!=='join';$('netCode').hidden=state!=='wait'&&state!=='fail'}
-function hostOpen(){audioInit();netStop();NET.code=code5();lobby('busy','Creating your invite link...');NET.sig=signal(hostId(NET.code),m=>{const from=m.src;if(!from||!m.payload)return;if(m.type==='OFFER'){const L=NET.link;if(L&&L.open&&L.other!==from&&performance.now()-L.last<6000){NET.sig.send('CANDIDATE',from,{full:true});return}if(L)L.close();NET.link=link(NET.sig,from,false,()=>{},hostData);NET.link.signal(m)}else if(NET.link&&NET.link.other===from)NET.link.signal(m)},
+function hostOpen(){audioInit();netStop();NET.code=code5();lobby('busy','Creating your invite link...');NET.sig=signal(hostId(NET.code),m=>{const from=m.src;if(!from||!m.payload)return;if(m.type==='OFFER'){const L=NET.link;if(L&&L.open&&L.other!==from&&performance.now()-L.last<6000){/* a third person: connect just long enough to say the match is full */const X=NET.spare=link(NET.sig,from,false,x=>{x.send({k:'full'});setTimeout(()=>x.close(),1500)},()=>{},m.payload.connectionId);X.signal(m);return}if(L)L.close();NET.link=link(NET.sig,from,false,()=>{},hostData,m.payload.connectionId);NET.link.signal(m)}else for(const L of[NET.link,NET.spare])if(L&&L.other===from&&L.cid===m.payload.connectionId)L.signal(m)},
   st=>{if(NET.role)return;if(st==='open'){const web=/^https?:/.test(location.protocol),u=location.origin+location.pathname+'#join-'+NET.code;$('netU').value=web?u:NET.code;$('netShare').hidden=!web||!navigator.share;lobby('wait',web?`Send this link to your friend. The match on ${MAPS[UI.map].name} starts as soon as they join. Keep this page open.`:'Your friend can join by opening the game and typing this code. Keep this page open.')}else if(st==='taken')hostOpen();else lobby('fail','Could not reach the matchmaking server. Check your internet connection and try again.')})}
 function joinAsk(c){NET.code=c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);lobby('join','A friend wants to play you in Pocket Realms. Join when you are ready.')}
 function joinGo(){audioInit();const c=NET.code;netStopKeep();NET.code=c;lobby('busy','Connecting to your friend...');const me='pocketrealms-g-'+code5()+code5();
-  NET.sig=signal(me,m=>{if(m.type==='EXPIRE'){if(!NET.role)lobby('fail','Your friend is not waiting any more. Ask them for a new link.');return}if(m.payload&&m.payload.full){lobby('fail','That match already has two players.');return}if(NET.link&&m.src===NET.link.other)NET.link.signal(m)},st=>{if(st==='open'){if(!NET.role)guestDial()}else if(!NET.role)lobby('fail','Could not reach the matchmaking server. Check your internet connection and try again.')});
+  NET.sig=signal(me,m=>{if(m.type==='EXPIRE'){if(!NET.role)lobby('fail','Your friend is not waiting any more. Ask them for a new link.');return}if(NET.link&&m.src===NET.link.other&&m.payload&&m.payload.connectionId===NET.link.cid)NET.link.signal(m)},st=>{if(st==='open'){if(!NET.role)guestDial()}else if(!NET.role)lobby('fail','Could not reach the matchmaking server. Check your internet connection and try again.')});
   clearTimeout(NET.to);NET.to=setTimeout(()=>{if(!NET.role&&!$('net').hidden)lobby('fail','Could not connect to your friend. Ask them to keep their page open. Some work and school networks block direct connections, so mobile data may help.')},20000)}
 function netStopKeep(){if(NET.link)NET.link.close();if(NET.sig)NET.sig.close();NET.link=NET.sig=null}
 $('challenge').onclick=hostOpen;$('netGo').onclick=joinGo;$('netX').onclick=toMenu;$('quit').onclick=toMenu;$('endLeave').onclick=toMenu;
@@ -101,5 +103,5 @@ $('netShare').onclick=()=>navigator.share({title:'Pocket Realms',text:'I challen
 $('netJ').onclick=()=>{const c=$('netC').value.trim().split('#join-').pop();if(c.length<4)return;NET.code=c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);joinGo()};
 /* Claude's own pages do not allow direct links between devices, so the button is only offered elsewhere */
 $('challenge').hidden=!!window.claude||/claude/.test(location.hostname)||!window.RTCPeerConnection;
-const hashJoin=()=>{const m=/^#join-([A-Za-z0-9]{4,8})$/.exec(location.hash);if(m&&!NET.role)joinAsk(m[1])};addEventListener('hashchange',hashJoin);hashJoin();
+const hashJoin=()=>{const m=/^#join-([A-Za-z0-9]{4,8})$/.exec(location.hash);if(m&&!NET.role&&m[1].toUpperCase()!==NET.code)joinAsk(m[1])};addEventListener('hashchange',hashJoin);hashJoin();
 addEventListener('pagehide',()=>{if(NET.role==='host'&&NET.link)NET.link.send({k:'bye'})});
