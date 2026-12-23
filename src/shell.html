@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Pocket Realms is a pixel-art real-time strategy game in the spirit of classic age-building games. Gather resources, build a base, advance from swords to missiles and fight the computer over a famous landmark in 15-minute matches. Six historic maps: the Nile, Paris, the Great Wall, Rome, New York and Troy. Plays with a mouse on computers and with touch on phones and tablets.">
 <style>
 *{box-sizing:border-box}
-html{touch-action:manipulation}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}body.side #acts{touch-action:none}body.side{position:fixed;left:0;top:0;transform-origin:0 0}
 html,body{margin:0;height:100%;overflow:hidden;background:#1d2b1a;font:bold 13px ui-monospace,Menlo,Consolas,monospace;color:#f6e9c8;user-select:none;-webkit-user-select:none}
 canvas,img{image-rendering:pixelated}[hidden]{display:none!important}
 #view{position:fixed;left:0;top:0;display:block;will-change:transform;touch-action:none}
@@ -31,11 +31,11 @@ button.hot{background:#9a6a1e;color:#fff3c0}
 #tip{position:fixed;bottom:70px;max-width:420px;background:#21130af0;border:2px solid #a06c3c;padding:8px 12px;pointer-events:none;z-index:3}
 #tip b{color:#ffd75e;font-size:14px}#tip p{margin:4px 0 0;font-weight:normal;line-height:1.4}
 .cost{display:flex;gap:9px;flex-wrap:wrap}.cost i,.cost{font-style:normal}.cost i{display:inline-flex;align-items:center;gap:3px}.cost img{width:16px;height:16px}
-#goal{position:fixed;left:10px;top:52px;padding:6px 11px;background:#21130ac8;border-left:4px solid #ffd75e;max-width:min(400px,80vw);font-size:12px;line-height:1.4;pointer-events:none}
+#goal{position:fixed;left:10px;top:52px;padding:6px 11px;background:#21130ac8;border-left:4px solid #ffd75e;max-width:min(400px,calc(var(--w)*80));font-size:12px;line-height:1.4;pointer-events:none}
 #msg{position:fixed;top:100px;left:0;right:0;text-align:center;font-size:17px;line-height:1.5;text-shadow:2px 2px #000,-1px -1px #000,1px -1px #000,-1px 1px #000;pointer-events:none}
 #big{position:fixed;top:40%;left:0;right:0;text-align:center;font-size:44px;text-shadow:3px 3px #000;pointer-events:none}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#10180ed0;z-index:5;padding:8px}
-.card{width:min(860px,96vw);max-height:97vh;overflow:auto;padding:14px 24px;text-align:center}
+.card{width:min(860px,calc(var(--w)*96));max-height:calc(var(--h)*97);overflow:auto;padding:14px 24px;text-align:center}
 .card h1{font-size:34px;margin:0 0 4px;color:#ffd75e;text-shadow:3px 3px #21130a;letter-spacing:1px}
 .card p{font-weight:normal;line-height:1.5;margin:6px 0}
 #maps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
@@ -49,7 +49,7 @@ summary{cursor:pointer;color:#ffd75e;padding:6px;margin-top:4px}
 #netLink,#netCode{display:flex;gap:6px;align-items:center;margin:12px 0;flex-wrap:wrap}#net input{flex:1;min-width:150px;font:bold 16px ui-monospace,Menlo,monospace;padding:9px;background:#21130a;color:#ffe08a;border:3px solid #7a5230;user-select:text;-webkit-user-select:text}#net button{min-height:42px;min-width:70px}#net label{font-weight:normal;font-size:13px}
 #big.small{font-size:20px;top:30%}.pvp #bPause{display:none}
 .go{font-size:20px;padding:8px 40px;background:#3e8948;box-shadow:inset 0 3px #63c74d,inset 0 -3px #265c42}.go:hover{background:#4b9f56}
-#tech .card{width:min(1240px,98vw);padding:7px 16px}#techHead{display:flex;align-items:center;gap:16px}#techHead h1{font-size:24px;margin:0}#techMsg{flex:1;text-align:left;color:#ffe08a}
+#tech .card{width:min(1240px,calc(var(--w)*98));padding:7px 16px}#techHead{display:flex;align-items:center;gap:16px}#techHead h1{font-size:24px;margin:0}#techMsg{flex:1;text-align:left;color:#ffe08a}
 #techBody{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
 #techBody section{background:#35200f;padding:8px;border:3px solid #21130a}#techBody section.now{border-color:#ffd75e}
 #techBody h3{margin:0;color:#ffd75e;font-size:16px}#techBody h4{margin:7px 0 4px;font-size:12px;text-align:left}#techBody em{font-weight:normal;color:#c9b38e}
@@ -59,20 +59,17 @@ summary{cursor:pointer;color:#ffd75e;padding:6px;margin-top:4px}
 .card2 .ic{grid-row:1/5;display:flex;align-items:center;justify-content:center}.card2 .ic canvas{max-width:48px;max-height:52px;min-height:32px}
 .card2 b{font-size:14px;color:#ffd75e}.card2 span{font-weight:normal}.pro{color:#b6e88f}.con{color:#ffb09c}.card2 .cost{margin-top:2px}.card2 .cost.poor{color:#ff8f7d}
 .card2:disabled{cursor:default}.card2.done{background:#3e6b3a}.card2.done:hover{background:#3e6b3a}.card2.locked,.card2.later{opacity:.5}.card2.busy{background:#9a6a1e}
-@media(max-width:900px){.keys{grid-template-columns:auto 1fr}#top{gap:7px;font-size:11px}#top .r{font-size:12px}#info{width:120px}}
-@media(max-width:700px){#techBody{grid-template-columns:1fr}}
+.w900 .keys{grid-template-columns:auto 1fr}.w900 #top{gap:7px;font-size:11px}.w900 #top .r{font-size:12px}.w900 #info{width:120px}
+.w700 #techBody{grid-template-columns:1fr}
 /* touch layout */
 #quick,#conf{position:fixed;z-index:2;display:flex;gap:6px}#quick{left:8px;bottom:72px;flex-direction:column}#quick button{width:58px;height:44px;padding:0;font-size:12px;opacity:.94}#quick .on{background:#ffd75e;color:#21130a}
 #conf{left:50%;transform:translateX(-50%);bottom:72px;align-items:center;background:#21130ae0;padding:6px 8px 6px 14px;font-size:13px}#conf button{height:44px;min-width:74px;font-size:15px}#confY{background:#3e8948}#confN{background:#8a2431}
-#rot{display:none}
 .touch *{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.touch .k,.touch #bIdle,.touch .mouse{display:none}body:not(.touch) .finger{display:none}
 .touch #top{height:42px}.touch #top button{height:34px;min-width:38px}
-@media(max-height:520px){.touch #goal{top:46px;font-size:11px;padding:4px 8px;max-width:300px;line-height:1.3}.touch #msg{top:58px;font-size:14px;line-height:1.35}
-.touch #mini{width:112px;height:97px}.touch #bot{padding-right:130px}.touch #info{width:128px}.touch .ov{padding:2px}.touch .card{max-height:99vh;padding:8px 12px}.touch .card h1{font-size:22px;margin:0}.touch .card p{margin:3px 0;font-size:12px}
-.touch #maps{gap:6px;margin:6px 0;grid-template-columns:repeat(6,1fr)}.touch .map{padding:4px}.touch .map b{font-size:11px}.touch .map span{display:none}.touch .opts{margin:6px 0;font-size:12px}.touch .go{padding:6px 34px}.touch .card2{font-size:11px}.touch #techHead h1{font-size:18px}.touch .rows{margin:6px 0;gap:7px 16px}}
+.short.touch #goal{top:46px;font-size:11px;padding:4px 8px;max-width:300px;line-height:1.3}.short.touch #msg{top:58px;font-size:14px;line-height:1.35}.short.touch #mini{width:112px;height:97px}.short.touch #bot{padding-right:130px}.short.touch #info{width:128px}.short.touch .ov{padding:2px}.short.touch .card{max-height:calc(var(--h)*99);padding:8px 12px}.short.touch .card h1{font-size:22px;margin:0}.short.touch .card p{margin:3px 0;font-size:12px}.short.touch #maps{gap:6px;margin:6px 0;grid-template-columns:repeat(6,1fr)}.short.touch .map{padding:4px}.short.touch .map b{font-size:11px}.short.touch .map span{display:none}.short.touch .opts{margin:6px 0;font-size:12px}.short.touch .go{padding:6px 34px}.short.touch .card2{font-size:11px}.short.touch #techHead h1{font-size:18px}.short.touch .rows{margin:6px 0;gap:7px 16px}
 .touch .opts button,.touch .rows button{min-height:36px;min-width:44px}
-@media(orientation:portrait) and (max-width:600px){.touch:not(.noRotate) #rot{display:flex;z-index:9}.touch #top .r:nth-child(n+4):nth-child(-n+6),.touch #clock{display:none}.touch #maps{grid-template-columns:repeat(2,1fr)}.touch #mini{bottom:66px;width:112px;height:97px}.touch #bot{padding-right:8px}.touch #info{width:104px}}
-@media(max-width:1180px){#top button{padding:3px 5px;font-size:11px}#top{gap:9px}#top .r{font-size:13px}}
+.port.touch #top .r:nth-child(n+4):nth-child(-n+6),.port.touch #clock{display:none}.port.touch #maps{grid-template-columns:repeat(2,1fr)}.port.touch #mini{bottom:66px;width:112px;height:97px}.port.touch #bot{padding-right:8px}.port.touch #info{width:104px}
+.w1180 #top button{padding:3px 5px;font-size:11px}.w1180 #top{gap:9px}.w1180 #top .r{font-size:13px}
 </style></head><body>
 <canvas id="view"></canvas>
 <div id="top" class="wood"></div>
@@ -80,22 +77,21 @@ summary{cursor:pointer;color:#ffd75e;padding:6px;margin-top:4px}
 <div id="bot" class="wood"><div id="info"></div><div id="acts"></div><canvas id="mini" width="167" height="144"></canvas></div>
 <div id="quick" hidden><button id="qX">Clear</button><button id="qArea">Area</button><button id="qIdle">Idle</button><button id="qArmy">Army</button></div>
 <div id="conf" hidden><span id="confT"></span><button id="confY">Place</button><button id="confN">Cancel</button></div>
-<div id="rot" class="ov"><div class="card wood"><h1>Turn your phone sideways</h1><p>The game needs the wider screen.</p><button class="go" id="rotX">Play upright anyway</button></div></div>
 <div id="menu" class="ov"><div class="card wood"><h1>Pocket Realms</h1><p>From swords to missiles in 15 minutes. Destroy the Red Town Center, or hold the monument in the middle.</p>
 <div id="maps"></div>
 <div class="opts"><div>Difficulty <span id="dif"></span></div><div>Fog of war <span id="fog"></span></div><div>Map scroll speed <span id="spd"></span></div></div>
 <button class="go" id="play">Play</button> <button class="go alt" id="challenge">Challenge a friend</button> <claude-share></claude-share>
 <details><summary>Controls</summary><div class="keys finger"><b>Tap</b><span>Select one of yours. With units selected, tap ground, a resource or an enemy to send them</span><b>Double-tap</b><span>Select all of that kind on screen</span><b>Drag</b><span>Move the map</span><b>Pinch</b><span>Zoom</span><b>Area / Army / Idle</b><span>Select a box, all soldiers, or the next idle villager</span><b>Hold a button</b><span>See what it does and costs</span></div><div class="keys mouse"><b>Left-click / drag</b><span>Select. Double-click picks all of a kind</span><b>Right-click</b><span>Move, gather, attack, build, set rally point</span><b>Right-drag</b><span>Grab and pull the map</span><b>Edges / WASD</b><span>Scroll the map</span><b>Wheel</b><span>Zoom</span><b>X</b><span>Tech tree</span><b>F, then click</b><span>Attack-move. Click a bridge or wall to destroy it</span><b>Letter keys</b><span>Shown on each action button</span><b>Space / .</b><span>Town Center / next idle villager</span><b>Shift+1-9, 1-9</b><span>Save and recall groups</span><b>Shift+click</b><span>Place several buildings in a row</span><b>P / M / Esc</b><span>Pause / music / cancel</span></div></details></div></div>
 <div id="tech" class="ov" hidden><div class="card wood"><div id="techHead"><h1>Tech Tree</h1><span id="techMsg"></span><button id="techClose">Close (X)</button></div><div id="techBody"></div></div></div>
-<div id="set" class="ov" hidden><div class="card wood" style="width:min(560px,94vw)"><h1 style="font-size:26px">Settings</h1>
-<div class="rows"><b>Fog of war</b><span id="sFog"></span><p>On: you only see what is near your own troops and buildings. Off: the whole map is visible. Hidden agents stay hidden either way.</p><b>Music</b><span id="sMus"></span><b>Map scroll speed</b><span id="sSpd"></span><b>Controls</b><span id="sCtl"></span></div>
+<div id="set" class="ov" hidden><div class="card wood" style="width:min(560px,calc(var(--w)*94))"><h1 style="font-size:26px">Settings</h1>
+<div class="rows"><b>Fog of war</b><span id="sFog"></span><p>On: you only see what is near your own troops and buildings. Off: the whole map is visible. Hidden agents stay hidden either way.</p><b>Music</b><span id="sMus"></span><b>Map scroll speed</b><span id="sSpd"></span><b>Controls</b><span id="sCtl"></span><b id="sSideL">Phone screen</b><span id="sSide"></span></div>
 <button class="go" id="setClose">Done</button> <button class="go alt" id="quit">Quit match</button></div></div>
-<div id="net" class="ov" hidden><div class="card wood" style="width:min(600px,96vw)"><h1 id="netT" style="font-size:26px"></h1><p id="netP"></p>
+<div id="net" class="ov" hidden><div class="card wood" style="width:min(600px,calc(var(--w)*96))"><h1 id="netT" style="font-size:26px"></h1><p id="netP"></p>
 <div id="netLink"><input id="netU" readonly aria-label="Invite link"><button id="netCopy">Copy</button><button id="netShare">Share</button></div>
 <button class="go" id="netGo">Join the match</button>
 <div id="netCode"><label for="netC">Have a code or link instead?</label><input id="netC" autocomplete="off" autocapitalize="characters" maxlength="200"><button id="netJ">Join</button></div>
 <p><button id="netX">Back</button></p></div></div>
-<div id="end" class="ov" hidden><div class="card wood" style="width:min(560px,94vw);padding:26px"><h1 id="endT"></h1><p id="endP"></p><p id="endW" hidden>Your friend can start a rematch, or you can leave.</p><button class="go" id="again">Play again</button> <button class="go alt" id="endLeave" hidden>Leave</button></div></div>
+<div id="end" class="ov" hidden><div class="card wood" style="width:min(560px,calc(var(--w)*94));padding:26px"><h1 id="endT"></h1><p id="endP"></p><p id="endW" hidden>Your friend can start a rematch, or you can leave.</p><button class="go" id="again">Play again</button> <button class="go alt" id="endLeave" hidden>Leave</button></div></div>
 <script>
 'use strict';
 /*SRC*/

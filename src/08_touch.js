@@ -3,12 +3,12 @@
    Loaded last; the mouse handlers hand every touch pointer over to these functions. */
 const TP=new Map();let TG=null;
 const wAt=(x,y)=>({x:cam.x+x/cam.zoom,y:cam.y+y/cam.zoom});
-function setTouch(on){UI.touch=on;document.body.classList.toggle('touch',on);UI.sig='';UI.m.in=false;if(!on){UI.area=false;UI.rallyArm=false}resize()}
+function setTouch(on){UI.touch=on;document.body.classList.toggle('touch',on);UI.sig='';UI.m.in=false;if(!on){UI.area=false;UI.rallyArm=false}fitScreen()}
 function zoomTo(z,sx,sy){z=Math.max(1,Math.min(5,z));const w=wAt(sx,sy);cam.zoom=z;cam.x=w.x-sx/z;cam.y=w.y-sy/z;resize()}
-function tDown(ev){if(!UI.touch)setTouch(true);if(!G||UI.paused||G.over)return;ev.preventDefault();if(ev.isPrimary)TP.clear();try{view.setPointerCapture(ev.pointerId)}catch(e){}TP.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
-  if(TP.size===1){const w=wAt(ev.clientX,ev.clientY);TG={x:ev.clientX,y:ev.clientY,cx:cam.x,cy:cam.y,w,moved:false};if(UI.place==='wall'){UI.wall=[tOf(w.x),tOf(w.y)];UI.w=w}}
+function tDown(ev){if(!UI.touch)setTouch(true);if(!G||UI.paused||G.over)return;ev.preventDefault();if(ev.isPrimary)TP.clear();try{view.setPointerCapture(ev.pointerId)}catch(e){}TP.set(ev.pointerId,{x:pX(ev),y:pY(ev)});
+  if(TP.size===1){const w=wAt(pX(ev),pY(ev));TG={x:pX(ev),y:pY(ev),cx:cam.x,cy:cam.y,w,moved:false};if(UI.place==='wall'){UI.wall=[tOf(w.x),tOf(w.y)];UI.w=w}}
   else if(TP.size===2){const[a,b]=[...TP.values()];TG={pinch:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),z:cam.zoom,w:wAt((a.x+b.x)/2,(a.y+b.y)/2),moved:true};UI.drag=null;if(UI.place!=='wall')UI.wall=null}}
-function tMove(ev){const p=TP.get(ev.pointerId);if(!p||!TG)return;p.x=ev.clientX;p.y=ev.clientY;
+function tMove(ev){const p=TP.get(ev.pointerId);if(!p||!TG)return;p.x=pX(ev);p.y=pY(ev);
   if(TG.pinch){if(TP.size<2)return;const[a,b]=[...TP.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,z=Math.max(1,Math.min(5,Math.round(TG.z*Math.hypot(a.x-b.x,a.y-b.y)/TG.pinch*4)/4));if(z!==cam.zoom){cam.zoom=z;resize()}cam.x=TG.w.x-mx/cam.zoom;cam.y=TG.w.y-my/cam.zoom;clampCam();return}
   if(!TG.moved&&Math.hypot(p.x-TG.x,p.y-TG.y)<11)return;TG.moved=true;
   if(UI.place==='wall'){UI.w=wAt(p.x,p.y);return}
@@ -32,7 +32,15 @@ function press(id,fn){const el=$(id);el.addEventListener('pointerup',e=>{const r
 press('qArmy',()=>{const a=own(0,e=>isMil(e)&&!DEFS[e.type].covert);if(a.length)choose(a);else say('No soldiers yet')});
 press('qIdle',nextIdle);press('qArea',()=>{UI.area=!UI.area;if(UI.area)say('Drag a box around your units')});press('qX',()=>{UI.sel.clear();UI.sig='';UI.amove=UI.rallyArm=UI.area=false});
 press('confY',commitTouch);press('confN',()=>{UI.place=null;UI.wall=null});
-$('rotX').onclick=()=>document.body.classList.add('noRotate');
+/* Android can go full screen and hold the phone in landscape, but only right after a tap, so do it as a match starts. iPhones have no such call and rely on fitScreen. */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#play,#netGo,#netJ,#again,[data-k]'),o=screen.orientation;if(!t||t.dataset.k&&G&&G.time>1||!isPhone()||!UI.side||!o||!o.lock||document.fullscreenElement||!document.documentElement.requestFullscreen)return;
+  document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>o.lock('landscape')).catch(()=>{})},true);
+/* browsers do not pass a sideways swipe to the action bar on a turned page, so scroll it here. A swipe also cancels the button under the finger. */
+let SW=null;$('acts').addEventListener('pointerdown',e=>{SW=SC.rot?{x:pX(e),s:$('acts').scrollLeft,id:e.pointerId,b:e.target.closest('.act'),on:false}:null});
+addEventListener('pointermove',e=>{if(!SW||e.pointerId!==SW.id)return;const d=pX(e)-SW.x;if(!SW.on&&Math.abs(d)>9){SW.on=true;if(SW.b&&SW.b.onpointercancel)SW.b.onpointercancel()}if(SW.on)$('acts').scrollLeft=SW.s-d});
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{SW=null});
+/* the keyboard can leave the page scrolled */
+document.addEventListener('focusout',()=>setTimeout(()=>{if(SC.rot)scrollTo(0,0)},50));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 /* stop music and time when the phone is locked or the tab is hidden */
 document.addEventListener('visibilitychange',()=>{TP.clear();TG=null;if(document.hidden){if(AU.ctx)AU.ctx.suspend();if(G&&!NET.role&&$('menu').hidden&&!UI.paused&&!G.over)pause()}else if(AU.ctx)AU.ctx.resume()});

@@ -3,8 +3,16 @@ const $=id=>document.getElementById(id),view=$('view'),vx=view.getContext('2d'),
 const cam={x:0,y:0,zoom:3,vx:0,vy:0},TOPH=42,BOTH=62;
 /* The canvas is drawn at pixel-art resolution, one pixel larger than the window, and then
    nudged by the leftover fraction. That keeps scrolling smooth instead of jumping by whole art pixels. */
-function resize(){view.width=Math.ceil(innerWidth/cam.zoom)+1;view.height=Math.ceil(innerHeight/cam.zoom)+1;view.style.width=view.width*cam.zoom+'px';view.style.height=view.height*cam.zoom+'px';clampCam()}
-const vw=()=>innerWidth/cam.zoom,vh=()=>innerHeight/cam.zoom;
+/* The game's own screen. On a phone held upright the page is drawn a quarter turn round (SC.rot), so everything
+   else works in game coordinates: SC.w x SC.h for size, pX/pY for a pointer, boxOf for an element. */
+const SC={w:innerWidth,h:innerHeight,rot:false},pX=e=>SC.rot?e.clientY:e.clientX,pY=e=>SC.rot?innerWidth-e.clientX:e.clientY;
+const boxOf=el=>{const r=el.getBoundingClientRect();return SC.rot?{left:r.top,top:innerWidth-r.right,width:r.height,height:r.width}:r};
+const isPhone=()=>UI.touch&&Math.min(innerWidth,innerHeight)<=600;
+function fitScreen(){const W=innerWidth,H=innerHeight,b=document.body,s=b.style;SC.rot=isPhone()&&UI.side&&H>W;SC.w=SC.rot?H:W;SC.h=SC.rot?W:H;
+  s.width=SC.rot?H+'px':'';s.height=SC.rot?W+'px':'';s.transform=SC.rot?`translateX(${W}px) rotate(90deg)`:'';b.classList.toggle('side',SC.rot);s.setProperty('--w',SC.w/100+'px');s.setProperty('--h',SC.h/100+'px');
+  b.classList.toggle('w1180',SC.w<=1180);b.classList.toggle('w900',SC.w<=900);b.classList.toggle('w700',SC.w<=700);b.classList.toggle('short',SC.h<=520);b.classList.toggle('port',SC.h>SC.w&&SC.w<=600);resize()}
+function resize(){view.width=Math.ceil(SC.w/cam.zoom)+1;view.height=Math.ceil(SC.h/cam.zoom)+1;view.style.width=view.width*cam.zoom+'px';view.style.height=view.height*cam.zoom+'px';clampCam()}
+const vw=()=>SC.w/cam.zoom,vh=()=>SC.h/cam.zoom;
 function clampCam(){if(!G)return;const W=G.n*TILE,V=G.h*TILE,t=TOPH/cam.zoom,b=BOTH/cam.zoom;cam.x=vw()>W?(W-vw())/2:Math.max(0,Math.min(W-vw(),cam.x));cam.y=Math.max(-t,Math.min(Math.max(-t,V-vh()+b),cam.y))}
 function look(x,y){cam.x=x-vw()/2;cam.y=y-(vh()-(BOTH-TOPH)/cam.zoom)/2;cam.vx=cam.vy=0;clampCam()}
 function ring(x,y,rx,ry,c){vx.strokeStyle=c;vx.lineWidth=1;vx.beginPath();vx.ellipse(Math.round(x)+.5,Math.round(y)+.5,rx,ry,0,0,6.3);vx.stroke()}

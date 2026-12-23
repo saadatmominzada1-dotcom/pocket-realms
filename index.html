@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Pocket Realms is a pixel-art real-time strategy game in the spirit of classic age-building games. Gather resources, build a base, advance from swords to missiles and fight the computer over a famous landmark in 15-minute matches. Six historic maps: the Nile, Paris, the Great Wall, Rome, New York and Troy. Plays with a mouse on computers and with touch on phones and tablets.">
 <style>
 *{box-sizing:border-box}
-html{touch-action:manipulation}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}body.side #acts{touch-action:none}body.side{position:fixed;left:0;top:0;transform-origin:0 0}
 html,body{margin:0;height:100%;overflow:hidden;background:#1d2b1a;font:bold 13px ui-monospace,Menlo,Consolas,monospace;color:#f6e9c8;user-select:none;-webkit-user-select:none}
 canvas,img{image-rendering:pixelated}[hidden]{display:none!important}
 #view{position:fixed;left:0;top:0;display:block;will-change:transform;touch-action:none}
@@ -31,11 +31,11 @@ button.hot{background:#9a6a1e;color:#fff3c0}
 #tip{position:fixed;bottom:70px;max-width:420px;background:#21130af0;border:2px solid #a06c3c;padding:8px 12px;pointer-events:none;z-index:3}
 #tip b{color:#ffd75e;font-size:14px}#tip p{margin:4px 0 0;font-weight:normal;line-height:1.4}
 .cost{display:flex;gap:9px;flex-wrap:wrap}.cost i,.cost{font-style:normal}.cost i{display:inline-flex;align-items:center;gap:3px}.cost img{width:16px;height:16px}
-#goal{position:fixed;left:10px;top:52px;padding:6px 11px;background:#21130ac8;border-left:4px solid #ffd75e;max-width:min(400px,80vw);font-size:12px;line-height:1.4;pointer-events:none}
+#goal{position:fixed;left:10px;top:52px;padding:6px 11px;background:#21130ac8;border-left:4px solid #ffd75e;max-width:min(400px,calc(var(--w)*80));font-size:12px;line-height:1.4;pointer-events:none}
 #msg{position:fixed;top:100px;left:0;right:0;text-align:center;font-size:17px;line-height:1.5;text-shadow:2px 2px #000,-1px -1px #000,1px -1px #000,-1px 1px #000;pointer-events:none}
 #big{position:fixed;top:40%;left:0;right:0;text-align:center;font-size:44px;text-shadow:3px 3px #000;pointer-events:none}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#10180ed0;z-index:5;padding:8px}
-.card{width:min(860px,96vw);max-height:97vh;overflow:auto;padding:14px 24px;text-align:center}
+.card{width:min(860px,calc(var(--w)*96));max-height:calc(var(--h)*97);overflow:auto;padding:14px 24px;text-align:center}
 .card h1{font-size:34px;margin:0 0 4px;color:#ffd75e;text-shadow:3px 3px #21130a;letter-spacing:1px}
 .card p{font-weight:normal;line-height:1.5;margin:6px 0}
 #maps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
@@ -49,7 +49,7 @@ summary{cursor:pointer;color:#ffd75e;padding:6px;margin-top:4px}
 #netLink,#netCode{display:flex;gap:6px;align-items:center;margin:12px 0;flex-wrap:wrap}#net input{flex:1;min-width:150px;font:bold 16px ui-monospace,Menlo,monospace;padding:9px;background:#21130a;color:#ffe08a;border:3px solid #7a5230;user-select:text;-webkit-user-select:text}#net button{min-height:42px;min-width:70px}#net label{font-weight:normal;font-size:13px}
 #big.small{font-size:20px;top:30%}.pvp #bPause{display:none}
 .go{font-size:20px;padding:8px 40px;background:#3e8948;box-shadow:inset 0 3px #63c74d,inset 0 -3px #265c42}.go:hover{background:#4b9f56}
-#tech .card{width:min(1240px,98vw);padding:7px 16px}#techHead{display:flex;align-items:center;gap:16px}#techHead h1{font-size:24px;margin:0}#techMsg{flex:1;text-align:left;color:#ffe08a}
+#tech .card{width:min(1240px,calc(var(--w)*98));padding:7px 16px}#techHead{display:flex;align-items:center;gap:16px}#techHead h1{font-size:24px;margin:0}#techMsg{flex:1;text-align:left;color:#ffe08a}
 #techBody{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
 #techBody section{background:#35200f;padding:8px;border:3px solid #21130a}#techBody section.now{border-color:#ffd75e}
 #techBody h3{margin:0;color:#ffd75e;font-size:16px}#techBody h4{margin:7px 0 4px;font-size:12px;text-align:left}#techBody em{font-weight:normal;color:#c9b38e}
@@ -59,20 +59,17 @@ summary{cursor:pointer;color:#ffd75e;padding:6px;margin-top:4px}
 .card2 .ic{grid-row:1/5;display:flex;align-items:center;justify-content:center}.card2 .ic canvas{max-width:48px;max-height:52px;min-height:32px}
 .card2 b{font-size:14px;color:#ffd75e}.card2 span{font-weight:normal}.pro{color:#b6e88f}.con{color:#ffb09c}.card2 .cost{margin-top:2px}.card2 .cost.poor{color:#ff8f7d}
 .card2:disabled{cursor:default}.card2.done{background:#3e6b3a}.card2.done:hover{background:#3e6b3a}.card2.locked,.card2.later{opacity:.5}.card2.busy{background:#9a6a1e}
-@media(max-width:900px){.keys{grid-template-columns:auto 1fr}#top{gap:7px;font-size:11px}#top .r{font-size:12px}#info{width:120px}}
-@media(max-width:700px){#techBody{grid-template-columns:1fr}}
+.w900 .keys{grid-template-columns:auto 1fr}.w900 #top{gap:7px;font-size:11px}.w900 #top .r{font-size:12px}.w900 #info{width:120px}
+.w700 #techBody{grid-template-columns:1fr}
 /* touch layout */
 #quick,#conf{position:fixed;z-index:2;display:flex;gap:6px}#quick{left:8px;bottom:72px;flex-direction:column}#quick button{width:58px;height:44px;padding:0;font-size:12px;opacity:.94}#quick .on{background:#ffd75e;color:#21130a}
 #conf{left:50%;transform:translateX(-50%);bottom:72px;align-items:center;background:#21130ae0;padding:6px 8px 6px 14px;font-size:13px}#conf button{height:44px;min-width:74px;font-size:15px}#confY{background:#3e8948}#confN{background:#8a2431}
-#rot{display:none}
 .touch *{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.touch .k,.touch #bIdle,.touch .mouse{display:none}body:not(.touch) .finger{display:none}
 .touch #top{height:42px}.touch #top button{height:34px;min-width:38px}
-@media(max-height:520px){.touch #goal{top:46px;font-size:11px;padding:4px 8px;max-width:300px;line-height:1.3}.touch #msg{top:58px;font-size:14px;line-height:1.35}
-.touch #mini{width:112px;height:97px}.touch #bot{padding-right:130px}.touch #info{width:128px}.touch .ov{padding:2px}.touch .card{max-height:99vh;padding:8px 12px}.touch .card h1{font-size:22px;margin:0}.touch .card p{margin:3px 0;font-size:12px}
-.touch #maps{gap:6px;margin:6px 0;grid-template-columns:repeat(6,1fr)}.touch .map{padding:4px}.touch .map b{font-size:11px}.touch .map span{display:none}.touch .opts{margin:6px 0;font-size:12px}.touch .go{padding:6px 34px}.touch .card2{font-size:11px}.touch #techHead h1{font-size:18px}.touch .rows{margin:6px 0;gap:7px 16px}}
+.short.touch #goal{top:46px;font-size:11px;padding:4px 8px;max-width:300px;line-height:1.3}.short.touch #msg{top:58px;font-size:14px;line-height:1.35}.short.touch #mini{width:112px;height:97px}.short.touch #bot{padding-right:130px}.short.touch #info{width:128px}.short.touch .ov{padding:2px}.short.touch .card{max-height:calc(var(--h)*99);padding:8px 12px}.short.touch .card h1{font-size:22px;margin:0}.short.touch .card p{margin:3px 0;font-size:12px}.short.touch #maps{gap:6px;margin:6px 0;grid-template-columns:repeat(6,1fr)}.short.touch .map{padding:4px}.short.touch .map b{font-size:11px}.short.touch .map span{display:none}.short.touch .opts{margin:6px 0;font-size:12px}.short.touch .go{padding:6px 34px}.short.touch .card2{font-size:11px}.short.touch #techHead h1{font-size:18px}.short.touch .rows{margin:6px 0;gap:7px 16px}
 .touch .opts button,.touch .rows button{min-height:36px;min-width:44px}
-@media(orientation:portrait) and (max-width:600px){.touch:not(.noRotate) #rot{display:flex;z-index:9}.touch #top .r:nth-child(n+4):nth-child(-n+6),.touch #clock{display:none}.touch #maps{grid-template-columns:repeat(2,1fr)}.touch #mini{bottom:66px;width:112px;height:97px}.touch #bot{padding-right:8px}.touch #info{width:104px}}
-@media(max-width:1180px){#top button{padding:3px 5px;font-size:11px}#top{gap:9px}#top .r{font-size:13px}}
+.port.touch #top .r:nth-child(n+4):nth-child(-n+6),.port.touch #clock{display:none}.port.touch #maps{grid-template-columns:repeat(2,1fr)}.port.touch #mini{bottom:66px;width:112px;height:97px}.port.touch #bot{padding-right:8px}.port.touch #info{width:104px}
+.w1180 #top button{padding:3px 5px;font-size:11px}.w1180 #top{gap:9px}.w1180 #top .r{font-size:13px}
 </style></head><body>
 <canvas id="view"></canvas>
 <div id="top" class="wood"></div>
@@ -80,22 +77,21 @@ summary{cursor:pointer;color:#ffd75e;padding:6px;margin-top:4px}
 <div id="bot" class="wood"><div id="info"></div><div id="acts"></div><canvas id="mini" width="167" height="144"></canvas></div>
 <div id="quick" hidden><button id="qX">Clear</button><button id="qArea">Area</button><button id="qIdle">Idle</button><button id="qArmy">Army</button></div>
 <div id="conf" hidden><span id="confT"></span><button id="confY">Place</button><button id="confN">Cancel</button></div>
-<div id="rot" class="ov"><div class="card wood"><h1>Turn your phone sideways</h1><p>The game needs the wider screen.</p><button class="go" id="rotX">Play upright anyway</button></div></div>
 <div id="menu" class="ov"><div class="card wood"><h1>Pocket Realms</h1><p>From swords to missiles in 15 minutes. Destroy the Red Town Center, or hold the monument in the middle.</p>
 <div id="maps"></div>
 <div class="opts"><div>Difficulty <span id="dif"></span></div><div>Fog of war <span id="fog"></span></div><div>Map scroll speed <span id="spd"></span></div></div>
 <button class="go" id="play">Play</button> <button class="go alt" id="challenge">Challenge a friend</button> <claude-share></claude-share>
 <details><summary>Controls</summary><div class="keys finger"><b>Tap</b><span>Select one of yours. With units selected, tap ground, a resource or an enemy to send them</span><b>Double-tap</b><span>Select all of that kind on screen</span><b>Drag</b><span>Move the map</span><b>Pinch</b><span>Zoom</span><b>Area / Army / Idle</b><span>Select a box, all soldiers, or the next idle villager</span><b>Hold a button</b><span>See what it does and costs</span></div><div class="keys mouse"><b>Left-click / drag</b><span>Select. Double-click picks all of a kind</span><b>Right-click</b><span>Move, gather, attack, build, set rally point</span><b>Right-drag</b><span>Grab and pull the map</span><b>Edges / WASD</b><span>Scroll the map</span><b>Wheel</b><span>Zoom</span><b>X</b><span>Tech tree</span><b>F, then click</b><span>Attack-move. Click a bridge or wall to destroy it</span><b>Letter keys</b><span>Shown on each action button</span><b>Space / .</b><span>Town Center / next idle villager</span><b>Shift+1-9, 1-9</b><span>Save and recall groups</span><b>Shift+click</b><span>Place several buildings in a row</span><b>P / M / Esc</b><span>Pause / music / cancel</span></div></details></div></div>
 <div id="tech" class="ov" hidden><div class="card wood"><div id="techHead"><h1>Tech Tree</h1><span id="techMsg"></span><button id="techClose">Close (X)</button></div><div id="techBody"></div></div></div>
-<div id="set" class="ov" hidden><div class="card wood" style="width:min(560px,94vw)"><h1 style="font-size:26px">Settings</h1>
-<div class="rows"><b>Fog of war</b><span id="sFog"></span><p>On: you only see what is near your own troops and buildings. Off: the whole map is visible. Hidden agents stay hidden either way.</p><b>Music</b><span id="sMus"></span><b>Map scroll speed</b><span id="sSpd"></span><b>Controls</b><span id="sCtl"></span></div>
+<div id="set" class="ov" hidden><div class="card wood" style="width:min(560px,calc(var(--w)*94))"><h1 style="font-size:26px">Settings</h1>
+<div class="rows"><b>Fog of war</b><span id="sFog"></span><p>On: you only see what is near your own troops and buildings. Off: the whole map is visible. Hidden agents stay hidden either way.</p><b>Music</b><span id="sMus"></span><b>Map scroll speed</b><span id="sSpd"></span><b>Controls</b><span id="sCtl"></span><b id="sSideL">Phone screen</b><span id="sSide"></span></div>
 <button class="go" id="setClose">Done</button> <button class="go alt" id="quit">Quit match</button></div></div>
-<div id="net" class="ov" hidden><div class="card wood" style="width:min(600px,96vw)"><h1 id="netT" style="font-size:26px"></h1><p id="netP"></p>
+<div id="net" class="ov" hidden><div class="card wood" style="width:min(600px,calc(var(--w)*96))"><h1 id="netT" style="font-size:26px"></h1><p id="netP"></p>
 <div id="netLink"><input id="netU" readonly aria-label="Invite link"><button id="netCopy">Copy</button><button id="netShare">Share</button></div>
 <button class="go" id="netGo">Join the match</button>
 <div id="netCode"><label for="netC">Have a code or link instead?</label><input id="netC" autocomplete="off" autocapitalize="characters" maxlength="200"><button id="netJ">Join</button></div>
 <p><button id="netX">Back</button></p></div></div>
-<div id="end" class="ov" hidden><div class="card wood" style="width:min(560px,94vw);padding:26px"><h1 id="endT"></h1><p id="endP"></p><p id="endW" hidden>Your friend can start a rematch, or you can leave.</p><button class="go" id="again">Play again</button> <button class="go alt" id="endLeave" hidden>Leave</button></div></div>
+<div id="end" class="ov" hidden><div class="card wood" style="width:min(560px,calc(var(--w)*94));padding:26px"><h1 id="endT"></h1><p id="endP"></p><p id="endW" hidden>Your friend can start a rematch, or you can leave.</p><button class="go" id="again">Play again</button> <button class="go alt" id="endLeave" hidden>Leave</button></div></div>
 <script>
 'use strict';
 /* =====================================================================
@@ -759,8 +755,16 @@ const $=id=>document.getElementById(id),view=$('view'),vx=view.getContext('2d'),
 const cam={x:0,y:0,zoom:3,vx:0,vy:0},TOPH=42,BOTH=62;
 /* The canvas is drawn at pixel-art resolution, one pixel larger than the window, and then
    nudged by the leftover fraction. That keeps scrolling smooth instead of jumping by whole art pixels. */
-function resize(){view.width=Math.ceil(innerWidth/cam.zoom)+1;view.height=Math.ceil(innerHeight/cam.zoom)+1;view.style.width=view.width*cam.zoom+'px';view.style.height=view.height*cam.zoom+'px';clampCam()}
-const vw=()=>innerWidth/cam.zoom,vh=()=>innerHeight/cam.zoom;
+/* The game's own screen. On a phone held upright the page is drawn a quarter turn round (SC.rot), so everything
+   else works in game coordinates: SC.w x SC.h for size, pX/pY for a pointer, boxOf for an element. */
+const SC={w:innerWidth,h:innerHeight,rot:false},pX=e=>SC.rot?e.clientY:e.clientX,pY=e=>SC.rot?innerWidth-e.clientX:e.clientY;
+const boxOf=el=>{const r=el.getBoundingClientRect();return SC.rot?{left:r.top,top:innerWidth-r.right,width:r.height,height:r.width}:r};
+const isPhone=()=>UI.touch&&Math.min(innerWidth,innerHeight)<=600;
+function fitScreen(){const W=innerWidth,H=innerHeight,b=document.body,s=b.style;SC.rot=isPhone()&&UI.side&&H>W;SC.w=SC.rot?H:W;SC.h=SC.rot?W:H;
+  s.width=SC.rot?H+'px':'';s.height=SC.rot?W+'px':'';s.transform=SC.rot?`translateX(${W}px) rotate(90deg)`:'';b.classList.toggle('side',SC.rot);s.setProperty('--w',SC.w/100+'px');s.setProperty('--h',SC.h/100+'px');
+  b.classList.toggle('w1180',SC.w<=1180);b.classList.toggle('w900',SC.w<=900);b.classList.toggle('w700',SC.w<=700);b.classList.toggle('short',SC.h<=520);b.classList.toggle('port',SC.h>SC.w&&SC.w<=600);resize()}
+function resize(){view.width=Math.ceil(SC.w/cam.zoom)+1;view.height=Math.ceil(SC.h/cam.zoom)+1;view.style.width=view.width*cam.zoom+'px';view.style.height=view.height*cam.zoom+'px';clampCam()}
+const vw=()=>SC.w/cam.zoom,vh=()=>SC.h/cam.zoom;
 function clampCam(){if(!G)return;const W=G.n*TILE,V=G.h*TILE,t=TOPH/cam.zoom,b=BOTH/cam.zoom;cam.x=vw()>W?(W-vw())/2:Math.max(0,Math.min(W-vw(),cam.x));cam.y=Math.max(-t,Math.min(Math.max(-t,V-vh()+b),cam.y))}
 function look(x,y){cam.x=x-vw()/2;cam.y=y-(vh()-(BOTH-TOPH)/cam.zoom)/2;cam.vx=cam.vy=0;clampCam()}
 function ring(x,y,rx,ry,c){vx.strokeStyle=c;vx.lineWidth=1;vx.beginPath();vx.ellipse(Math.round(x)+.5,Math.round(y)+.5,rx,ry,0,0,6.3);vx.stroke()}
@@ -817,15 +821,15 @@ function drawMini(){const S=mini.width,s=S/G.n,Q=G.h*s;if(!G.miniBg){const c=G.m
   mx.strokeStyle='#fff';mx.lineWidth=1;const t=TOPH/cam.zoom,b=BOTH/cam.zoom;mx.strokeRect(cam.x/TILE*s+.5,(cam.y+t)/TILE*s+.5,vw()/TILE*s,(vh()-t-b)/TILE*s)}
 
 /* ===== 11. INTERFACE AND INPUT ===== */
-const UI={sel:new Set(),sig:'',place:null,wall:null,amove:false,drag:null,w:{x:0,y:0},m:{x:-1,y:-1,in:false,out:0},marks:[],keys:{},groups:{},acts:[],dif:'normal',map:'nile',scroll:1,spd:'s1',fog:true,ctl:'auto',touch:false,area:false,paused:true,msgT:0,log:[]};
+const UI={sel:new Set(),sig:'',place:null,wall:null,amove:false,drag:null,w:{x:0,y:0},m:{x:-1,y:-1,in:false,out:0},marks:[],keys:{},groups:{},acts:[],dif:'normal',map:'nile',scroll:1,spd:'s1',fog:true,ctl:'auto',side:true,touch:false,area:false,paused:true,msgT:0,log:[]};
 /* settings are remembered between visits when the browser allows it */
 const SPEED={s0:.6,s1:1,s2:1.6};
-function saveSet(){UI.scroll=SPEED[UI.spd];try{localStorage.setItem('pocketRealms',JSON.stringify({fog:NET.role==='guest'?NET.fogWas:UI.fog,spd:UI.spd,dif:UI.dif,map:UI.map,mus:AU.on,ctl:UI.ctl}))}catch(e){}}
-try{const s=JSON.parse(localStorage.getItem('pocketRealms')||'{}');if(typeof s.fog==='boolean')UI.fog=s.fog;if(SPEED[s.spd]){UI.spd=s.spd;UI.scroll=SPEED[s.spd]}if(DIFFICULTY[s.dif])UI.dif=s.dif;if(MAPS[s.map])UI.map=s.map;if(['auto','touch','mouse'].includes(s.ctl))UI.ctl=s.ctl;if(typeof s.mus==='boolean')AU.on=s.mus}catch(e){}
+function saveSet(){UI.scroll=SPEED[UI.spd];try{localStorage.setItem('pocketRealms',JSON.stringify({fog:NET.role==='guest'?NET.fogWas:UI.fog,spd:UI.spd,dif:UI.dif,map:UI.map,mus:AU.on,ctl:UI.ctl,side:UI.side}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('pocketRealms')||'{}');if(typeof s.fog==='boolean')UI.fog=s.fog;if(SPEED[s.spd]){UI.spd=s.spd;UI.scroll=SPEED[s.spd]}if(DIFFICULTY[s.dif])UI.dif=s.dif;if(MAPS[s.map])UI.map=s.map;if(['auto','touch','mouse'].includes(s.ctl))UI.ctl=s.ctl;if(typeof s.side==='boolean')UI.side=s.side;if(typeof s.mus==='boolean')AU.on=s.mus}catch(e){}
 function setFog(on){if(NET.role){say('Fog is fixed during a match with a friend');return}UI.fog=on;saveSet();if(G&&G.dark){updateVision();G.dark.fill(1);for(let i=0;i<G.dark.length;i++)G.dark[i]=FOG[G.vis[0][i]];UI.sig=''}}
 function choices(id,o,cur,set){$(id).innerHTML='';for(const k in o){const b=document.createElement('button');b.textContent=o[k].name;b.className=k===cur?'on':'';b.setAttribute('aria-pressed',k===cur);b.onclick=()=>set(k);$(id).append(b)}}
 const ONOFF={on:{name:'On'},off:{name:'Off'}},SPEEDS={s0:{name:'Slow'},s1:{name:'Normal'},s2:{name:'Fast'}};
-function settings(open){const el=$('set');if(open){if(!G||G.over)return;UI.setWas=UI.paused;UI.paused=!NET.role;el.hidden=false;const d=()=>{choices('sFog',ONOFF,UI.fog?'on':'off',k=>{setFog(k==='on');d()});choices('sMus',ONOFF,AU.on?'on':'off',()=>{music();d()});choices('sSpd',SPEEDS,UI.spd,k=>{UI.spd=k;saveSet();d()});choices('sCtl',{auto:{name:'Auto'},touch:{name:'Touch'},mouse:{name:'Mouse'}},UI.ctl,k=>{UI.ctl=k;saveSet();setTouch(k==='touch'||k==='auto'&&autoTouch());d()})};d()}else{el.hidden=true;UI.paused=UI.setWas||false;UI.keys={}}}
+function settings(open){const el=$('set');if(open){if(!G||G.over)return;UI.setWas=UI.paused;UI.paused=!NET.role;el.hidden=false;const d=()=>{choices('sFog',ONOFF,UI.fog?'on':'off',k=>{setFog(k==='on');d()});choices('sMus',ONOFF,AU.on?'on':'off',()=>{music();d()});choices('sSpd',SPEEDS,UI.spd,k=>{UI.spd=k;saveSet();d()});choices('sCtl',{auto:{name:'Auto'},touch:{name:'Touch'},mouse:{name:'Mouse'}},UI.ctl,k=>{UI.ctl=k;saveSet();setTouch(k==='touch'||k==='auto'&&autoTouch());d()});$('sSideL').hidden=$('sSide').hidden=!isPhone();choices('sSide',{on:{name:'Sideways'},off:{name:'Upright'}},UI.side?'on':'off',k=>{UI.side=k==='on';saveSet();if(!UI.side&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});fitScreen();d()})};d()}else{el.hidden=true;UI.paused=UI.setWas||false;UI.keys={}}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function say(t){UI.log=[...UI.log.filter(l=>l.t>0&&l.s!==t),{s:t,t:4}].slice(-3);$('msg').innerHTML=UI.log.map(l=>`<div>${esc(l.s)}</div>`).join('')}
 const selE=()=>[...UI.sel].map(ent).filter(Boolean), mine=()=>selE().filter(e=>e.owner===0), myU=()=>mine().filter(e=>e.kind==='unit');
@@ -855,7 +859,7 @@ function panel(p){const s=selE(),e=s[0];
   if(UI.infoH!==h){UI.infoH=h;$('info').innerHTML=h}
   /* action buttons, generated from the data tables */
   const A=[],us=myU(),b=mine().find(x=>x.kind==='building'&&x.done);
-  if(us.length){const bl=new Set();us.forEach(u=>(DEFS[u.type].builds||[]).forEach(t=>bl.add(t)));for(const t of bl)if(unlocked(p,BUILDINGS[t]))A.push({type:t,cost:BUILDINGS[t].cost,label:(BUILDINGS[t].short||BUILDINGS[t].name).replace(' Power Plant',' Plant').replace(' Reactor',' Nuke'),full:BUILDINGS[t].name,desc:BUILDINGS[t].desc,fn:()=>{if(!canPay(p,BUILDINGS[t].cost)){say(short(p,BUILDINGS[t].cost));sfx('err');return}UI.place=t;UI.wall=null;UI.amove=false;if(UI.touch)UI.w=wAt(innerWidth/2,innerHeight/2-10)}});
+  if(us.length){const bl=new Set();us.forEach(u=>(DEFS[u.type].builds||[]).forEach(t=>bl.add(t)));for(const t of bl)if(unlocked(p,BUILDINGS[t]))A.push({type:t,cost:BUILDINGS[t].cost,label:(BUILDINGS[t].short||BUILDINGS[t].name).replace(' Power Plant',' Plant').replace(' Reactor',' Nuke'),full:BUILDINGS[t].name,desc:BUILDINGS[t].desc,fn:()=>{if(!canPay(p,BUILDINGS[t].cost)){say(short(p,BUILDINGS[t].cost));sfx('err');return}UI.place=t;UI.wall=null;UI.amove=false;if(UI.touch)UI.w=wAt(SC.w/2,SC.h/2-10)}});
     if(us.some(isMil))A.push({label:'Attack-move',key:'F',desc:'Then click a spot. Troops fight everything on the way. Click a bridge or wall to destroy it.',fn:()=>{UI.amove=true;UI.place=null}});A.push({label:'Stop',key:bl.size?'':undefined,desc:'Drop the current order.',fn:()=>tryCmd({t:'stop',ids:us.map(u=>u.id)})})}
   else if(b){const D=DEFS[b.type];for(const t of D.trains||[])if(unlocked(p,UNITS[t]))A.push({type:t,cost:UNITS[t].cost,no:UNITS[t].power&&!p.power,label:UNITS[t].name,desc:UNITS[t].desc,fn:()=>tryCmd({t:'train',id:b.id,type:t})});
     if(D.vital)A.push({type:'militiaman',cost:p.militia?null:MILITIA.cost,no:p.militia,raw:p.militia?'Used':'',label:'Call Militia',full:'Call the Militia (once per match)',desc:p.militia?'You already called the militia this match.':`Emergency only. ${MILITIA.count} fighters rush out at once and attack the nearest enemy, even past your population limit. Later ages send stronger fighters.`,fn:()=>{if(p.militia){say('You already called the militia this match');sfx('err')}else tryCmd({t:'militia',id:b.id})}});
@@ -867,7 +871,7 @@ function panel(p){const s=selE(),e=s[0];
   const ok=a=>!a.no&&(!a.cost||canPay(p,a.cost)),sig=A.map(a=>a.label+(a.raw||'')+ok(a)).join()+'|'+(b&&!us.length?b.id+b.queue.map(q=>q.type).join():'');
   if(sig!==UI.sig){UI.sig=sig;UI.acts=A;const box=$('acts');box.innerHTML='';const KS='QERTYUIOGHJKLZCV';let ki=0;A.forEach(a=>{const k=a.key!==undefined?a.key:KS[ki++]||'';a.k=k.toLowerCase();const el=document.createElement('button');el.className='act'+(ok(a)?'':' no');el.innerHTML=`<span class="k">${k}</span>`;
       if(a.type){const im=portrait(a.type),c=cv(im.width,im.height);c.getContext('2d').drawImage(im,0,0);if(UNITS[a.type])c.className='u';el.append(c)}
-      el.insertAdjacentHTML('beforeend',`<span>${a.label}</span>${a.raw?`<small>${a.raw}</small>`:a.cost?`<small>${Object.entries(a.cost).map(([r,n])=>`<u style="color:${{food:'#ff9db0',wood:'#e0b27a',gold:'#ffd75e',iron:'#c9d4e4',oil:'#b9a6e6',uranium:'#8dff6a'}[r]}">${n}</u>`).join(' ')}</small>`:''}`);const tip=()=>{const t=$('tip');t.innerHTML=`<b>${a.full||a.label}</b>${a.cost?`<div class="cost">${chips(a.cost)}</div>`:''}<p>${a.desc||''}</p>`;t.hidden=false;t.style.left=Math.max(8,Math.min(innerWidth-430,el.getBoundingClientRect().left))+'px'};
+      el.insertAdjacentHTML('beforeend',`<span>${a.label}</span>${a.raw?`<small>${a.raw}</small>`:a.cost?`<small>${Object.entries(a.cost).map(([r,n])=>`<u style="color:${{food:'#ff9db0',wood:'#e0b27a',gold:'#ffd75e',iron:'#c9d4e4',oil:'#b9a6e6',uranium:'#8dff6a'}[r]}">${n}</u>`).join(' ')}</small>`:''}`);const tip=()=>{const t=$('tip');t.innerHTML=`<b>${a.full||a.label}</b>${a.cost?`<div class="cost">${chips(a.cost)}</div>`:''}<p>${a.desc||''}</p>`;t.hidden=false;t.style.left=Math.max(8,Math.min(SC.w-430,boxOf(el).left))+'px'};
       if(UI.touch){let h=0,held=false;el.onpointerdown=()=>{held=false;h=setTimeout(()=>{held=true;tip()},380)};const end=()=>{clearTimeout(h);h=0;if(held)setTimeout(()=>$('tip').hidden=true,2200)};el.onpointercancel=el.onpointerleave=end;el.onpointerup=()=>{const go=h&&!held;end();if(go)a.fn()}}
       else el.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();if(ev.button===0)a.fn()};el.onkeydown=ev=>{if(ev.key==='Enter')a.fn()};
       if(!UI.touch)el.onmouseenter=tip;if(!UI.touch)el.onmouseleave=()=>$('tip').hidden=true;box.append(el)});const lb=A.map(a=>a.label).join();if(lb!==UI.lb){UI.lb=lb;$('tip').hidden=true}
@@ -882,7 +886,7 @@ function techDraw(){const p=G.players[0],T={econ:'Starting focus',up0:'Upgrade',
   $('techMsg').textContent=UI.first?'Pick your starting focus to begin. You cannot change it later.':p.research?'':'Research takes time once you close this screen. One at a time.';$('techClose').hidden=!!UI.first}
 function hit(x,y){let b=null,bd=1e9;if(UI.fog&&inb(tOf(x),tOf(y))&&!G.vis[0][idx(tOf(x),tOf(y))])return null;for(const e of G.ents.values())if(e.kind==='unit'&&shown(e)){const d=Math.hypot(e.x-x,e.y-4-y);if(d<e.rad+(UI.touch?12:7)&&d<bd){bd=d;b=e}}if(b)return b;const X=tOf(x),Y=tOf(y);if(!inb(X,Y))return null;let i=G.occ[idx(X,Y)];if(i)return shown(ent(i))?ent(i):null;
   let best=null;for(const e of G.ents.values())if(isStatic(e)&&e.type!=='bridge'&&shown(e)){const s=e.kind==='node'?(e.type==='tree'?24:14):spriteOf(e).height-e.h*TILE-6,l=e.tx*TILE,t=e.ty*TILE;if(x>=l&&x<l+e.w*TILE&&y<t+e.h*TILE&&y>t-s&&(!best||e.ty<best.ty))best=e}return best&&best.kind!=='landmark'?best:null}
-function toWorld(ev){UI.m.x=ev.clientX;UI.m.y=ev.clientY;UI.m.in=true;UI.m.out=0;UI.w={x:cam.x+ev.clientX/cam.zoom,y:cam.y+ev.clientY/cam.zoom}}
+function toWorld(ev){UI.m.x=pX(ev);UI.m.y=pY(ev);UI.m.in=true;UI.m.out=0;UI.w={x:cam.x+pX(ev)/cam.zoom,y:cam.y+pY(ev)/cam.zoom}}
 const mark=(x,y,c)=>UI.marks.push({x,y,t:.5,c});
 function smartOrder(x,y,t){const us=myU(),ids=us.map(u=>u.id);
   if(!us.length){const b=mine().find(e=>DEFS[e.type].trains);if(b){const src=t&&DEFS[t.type].res&&t.owner<=0;command(0,{t:'rally',id:b.id,x,y,target:src?t.id:0});mark(x,y,'#fff');sfx('order')}return}
@@ -896,22 +900,22 @@ function commitWall(more){const L=wallLine().filter(([a,b])=>canPlace('wall',a,b
 document.addEventListener('contextmenu',e=>e.preventDefault());
 view.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch'){tDown(ev);return}if(!G||UI.paused||G.over)return;toWorld(ev);const{x,y}=UI.w;if(document.activeElement)document.activeElement.blur();
   /* right button: a click gives an order, a drag grabs the map */
-  if(ev.button===2||ev.button===1||ev.button===0&&ev.ctrlKey){ev.preventDefault();view.setPointerCapture(ev.pointerId);UI.pan={x:ev.clientX,y:ev.clientY,cx:cam.x,cy:cam.y,wx:x,wy:y,b:ev.button,on:false};return}
+  if(ev.button===2||ev.button===1||ev.button===0&&ev.ctrlKey){ev.preventDefault();view.setPointerCapture(ev.pointerId);UI.pan={x:pX(ev),y:pY(ev),cx:cam.x,cy:cam.y,wx:x,wy:y,b:ev.button,on:false};return}
   if(ev.button!==0)return;
   if(UI.place==='wall'){UI.wall=[tOf(x),tOf(y)];view.setPointerCapture(ev.pointerId);return}
   if(UI.place){commitPlace(ev.shiftKey);return}
   if(UI.amove){UI.amove=false;const t=hit(x,y),ids=myU().map(u=>u.id);if(t&&t.kind==='building'&&t.owner!==0)command(0,{t:'attack',ids,target:t.id});else command(0,{t:'amove',ids,x,y});mark(x,y,'#ff5e4d');sfx('order');return}
-  view.setPointerCapture(ev.pointerId);UI.drag={x,y,sx:ev.clientX,sy:ev.clientY,on:false}});
-addEventListener('pointermove',ev=>{if(ev.pointerType==='touch'){tMove(ev);return}if(!G)return;const q=UI.pan;if(q){if(!ev.buttons)UI.pan=null;else{if(Math.hypot(ev.clientX-q.x,ev.clientY-q.y)>7)q.on=true;if(q.on){cam.x=q.cx-(ev.clientX-q.x)/cam.zoom;cam.y=q.cy-(ev.clientY-q.y)/cam.zoom;cam.vx=cam.vy=0;clampCam()}}}toWorld(ev);const d=UI.drag;if(d&&Math.hypot(ev.clientX-d.sx,ev.clientY-d.sy)>6)d.on=true});
+  view.setPointerCapture(ev.pointerId);UI.drag={x,y,sx:pX(ev),sy:pY(ev),on:false}});
+addEventListener('pointermove',ev=>{if(ev.pointerType==='touch'){tMove(ev);return}if(!G)return;const q=UI.pan;if(q){if(!ev.buttons)UI.pan=null;else{if(Math.hypot(pX(ev)-q.x,pY(ev)-q.y)>7)q.on=true;if(q.on){cam.x=q.cx-(pX(ev)-q.x)/cam.zoom;cam.y=q.cy-(pY(ev)-q.y)/cam.zoom;cam.vx=cam.vy=0;clampCam()}}}toWorld(ev);const d=UI.drag;if(d&&Math.hypot(pX(ev)-d.sx,pY(ev)-d.sy)>6)d.on=true});
 addEventListener('pointerup',ev=>{if(ev.pointerType==='touch'){tUp(ev);return}if(!G)return;const q=UI.pan;if(q){UI.pan=null;if(!q.on&&q.b!==1&&!UI.paused){if(UI.place||UI.amove){UI.place=null;UI.wall=null;UI.amove=false}else smartOrder(q.wx,q.wy,hit(q.wx,q.wy))}return}
   if(UI.wall){toWorld(ev);commitWall(ev.shiftKey);return}
   const d=UI.drag;UI.drag=null;if(!d)return;toWorld(ev);const{x,y}=UI.w;if(!ev.shiftKey)UI.sel.clear();UI.sig='';
   if(d.on){const l=Math.min(x,d.x),r=Math.max(x,d.x),t=Math.min(y,d.y),b=Math.max(y,d.y);let in_=own(0,e=>e.kind==='unit'&&e.x>l-4&&e.x<r+4&&e.y>t-4&&e.y<b+8);if(in_.some(isMil))in_=in_.filter(isMil);in_.forEach(e=>UI.sel.add(e.id));if(in_.length)sfx('select')}
   else{const e=hit(x,y),now=performance.now();if(e){if(e.owner===0&&e.kind==='unit'&&UI.last===e.type&&now-UI.lastT<350)own(0,u=>u.type===e.type&&u.x>cam.x&&u.x<cam.x+vw()&&u.y>cam.y&&u.y<cam.y+vh()).forEach(u=>UI.sel.add(u.id));else{if(ev.shiftKey&&selE().some(s=>s.owner!==0||s.kind!==e.kind))UI.sel.clear();if(ev.shiftKey&&UI.sel.has(e.id))UI.sel.delete(e.id);else UI.sel.add(e.id)}UI.last=e.type;UI.lastT=now;sfx('select')}}});
 addEventListener('pointercancel',ev=>{if(ev.pointerType==='touch'){tUp(ev,true);return}UI.drag=null;UI.pan=null;UI.wall=null});
-document.documentElement.addEventListener('mouseleave',ev=>{const m=UI.m;m.in=false;m.x=ev.clientX;m.y=ev.clientY;m.out=1});addEventListener('blur',()=>{UI.keys={};UI.m.in=false;UI.m.out=0;UI.pan=null});
-view.addEventListener('wheel',ev=>{ev.preventDefault();if(!G)return;const now=performance.now();if(now-(UI.wt||0)<140||!ev.deltaY)return;UI.wt=now;const z=Math.max(1,Math.min(5,cam.zoom+(ev.deltaY<0?1:-1)));if(z===cam.zoom||z<2&&innerWidth>1900)return;const wx=cam.x+ev.clientX/cam.zoom,wy=cam.y+ev.clientY/cam.zoom;cam.zoom=z;cam.x=wx-ev.clientX/z;cam.y=wy-ev.clientY/z;resize()},{passive:false});
-function miniAt(ev){const r=mini.getBoundingClientRect();return[Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*G.n*TILE,Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height))*G.h*TILE]}
+document.documentElement.addEventListener('mouseleave',ev=>{const m=UI.m;m.in=false;m.x=pX(ev);m.y=pY(ev);m.out=1});addEventListener('blur',()=>{UI.keys={};UI.m.in=false;UI.m.out=0;UI.pan=null});
+view.addEventListener('wheel',ev=>{ev.preventDefault();if(!G)return;const now=performance.now();if(now-(UI.wt||0)<140||!ev.deltaY)return;UI.wt=now;const z=Math.max(1,Math.min(5,cam.zoom+(ev.deltaY<0?1:-1)));if(z===cam.zoom||z<2&&SC.w>1900)return;const wx=cam.x+pX(ev)/cam.zoom,wy=cam.y+pY(ev)/cam.zoom;cam.zoom=z;cam.x=wx-pX(ev)/z;cam.y=wy-pY(ev)/z;resize()},{passive:false});
+function miniAt(ev){const r=boxOf(mini);return[Math.max(0,Math.min(1,(pX(ev)-r.left)/r.width))*G.n*TILE,Math.max(0,Math.min(1,(pY(ev)-r.top)/r.height))*G.h*TILE]}
 mini.addEventListener('pointerdown',ev=>{if(!G||UI.paused)return;ev.stopPropagation();const[x,y]=miniAt(ev);if(ev.button===2)smartOrder(x,y,null);else if(UI.amove){UI.amove=false;command(0,{t:'amove',ids:myU().map(u=>u.id),x,y});sfx('order')}else{mini.setPointerCapture(ev.pointerId);UI.md=true;look(x,y)}});
 mini.addEventListener('pointermove',ev=>{if(UI.md)look(...miniAt(ev))});mini.addEventListener('pointerup',()=>UI.md=false);
 function pick(e){UI.sel.clear();UI.sel.add(e.id);UI.sig='';look(e.x,e.y);sfx('select')}
@@ -925,11 +929,11 @@ addEventListener('keydown',ev=>{if(!G||!$('menu').hidden||G.over||ev.metaKey||ev
   if(k===' '){const t=own(0,e=>e.type==='towncenter')[0];if(t)pick(t);return}if(k==='.')return nextIdle();
   const n=/^Digit([1-9])$/.exec(ev.code);if(n){if(ev.shiftKey){UI.groups[n[1]]=mine().map(e=>e.id);say('Group '+n[1]+' saved')}else{const g=(UI.groups[n[1]]||[]).map(ent).filter(Boolean);if(g.length){UI.sel=new Set(g.map(e=>e.id));UI.sig=''}}return}
   panel(G.players[0]);const a=UI.acts.find(a=>a.k===k);if(a)a.fn()});
-addEventListener('keyup',ev=>{UI.keys[ev.code]=0});addEventListener('resize',resize);
+addEventListener('keyup',ev=>{UI.keys[ev.code]=0});addEventListener('resize',fitScreen);
 /* Camera: keys and the window edges set a target speed, and the camera eases toward it.
    Edges need a short pause before they kick in, so brushing past one never yanks the view. */
 function scroll(dt){const K=UI.keys,m=UI.m,top=900*UI.scroll/cam.zoom;let x=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),y=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0),ex=0,ey=0;
-  if(m.out>0)m.out-=dt;if((m.in||m.out>0)&&!UI.drag&&!UI.pan&&!UI.md){const Z=18,W=innerWidth,H=innerHeight,r=d=>d>=Z?0:.45+.55*Math.min(1,1-d/Z);ex=r(W-1-m.x)-r(m.x);const zy=d=>d>=7?0:.8;ey=zy(H-1-m.y)-zy(m.y);if(ex&&(m.y<6||m.y>H-8))ey=ey||0}
+  if(m.out>0)m.out-=dt;if((m.in||m.out>0)&&!UI.drag&&!UI.pan&&!UI.md){const Z=18,W=SC.w,H=SC.h,r=d=>d>=Z?0:.45+.55*Math.min(1,1-d/Z);ex=r(W-1-m.x)-r(m.x);const zy=d=>d>=7?0:.8;ey=zy(H-1-m.y)-zy(m.y);if(ex&&(m.y<6||m.y>H-8))ey=ey||0}
   UI.edge=ex||ey?(UI.edge||0)+dt:0;if(UI.edge>.09){x+=ex;y+=ey}const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
   const k=1-Math.exp(-dt*(x||y?9:14));cam.vx+=(x*top-cam.vx)*k;cam.vy+=(y*top-cam.vy)*k;if(Math.abs(cam.vx)+Math.abs(cam.vy)<2){cam.vx=cam.vy=0;return}
   if(UI.pan&&UI.pan.on)return;cam.x+=cam.vx*dt;cam.y+=cam.vy*dt;clampCam();UI.w={x:cam.x+m.x/cam.zoom,y:cam.y+m.y/cam.zoom}}
@@ -940,7 +944,7 @@ function newGame(opt={}){seed=opt.seed??(Math.random()*1e9|0);const m=MAPS[opt.m
   const mkAI=c=>({cfg:c,next:1,wave:c.wave,last:-99,bridge:-99,depot:-99,trade:0,no:{},plan:null});
   G={n,h:hh,map:m,time:0,tickN:0,next:1,ver:0,budget:14,shake:0,ents:new Map(),U:[],B:[],S:[],reg:[],zones:[],smog:[],market:Object.fromEntries(Object.keys(PRICES).map(k=>[k,1])),block:new Uint8Array(n*hh),occ:new Int32Array(n*hh),terrain:new Uint8Array(n*hh),vis:[new Uint8Array(n*hh),new Uint8Array(n*hh)],dark:new Float32Array(n*hh).fill(1),ghosts:[],proj:[],fx:[],players:[P(0,opt.demo?mkAI(cfg):null),P(1,opt.pvp||opt.net?null:mkAI(cfg)),P(2,null)],lastWarn:-99,ping:null,goal:0,over:false};
   Object.assign(UI,{sel:new Set(),sig:'',place:null,wall:null,amove:false,drag:null,pan:null,marks:[],groups:{},acts:[],log:[]});if(opt.net)loadFull(opt.net);else genMap(m);updateVision();if(!opt.dry){G.ground=bakeTerrain(m);for(const e of G.ents.values())pad(e)}
-  cam.zoom=UI.touch?(Math.min(innerWidth,innerHeight)<560?1.5:2):innerWidth>2300?4:innerWidth>1000?3:2;TP.clear();UI.area=UI.rallyArm=false;resize();const t=own(0,e=>e.type==='towncenter')[0];look(t.x+30,t.y)}
+  cam.zoom=UI.touch?(Math.min(SC.w,SC.h)<560?1.5:2):SC.w>2300?4:SC.w>1000?3:2;TP.clear();UI.area=UI.rallyArm=false;resize();const t=own(0,e=>e.type==='towncenter')[0];look(t.x+30,t.y)}
 function finish(w,why){if(G.over)return;G.over=true;G.won=w===0;G.why=why(0);if(NET.role==='host'){const p=G.players[1];NET.ev.push(['end',w===1?1:0,why(1),Math.floor(p.got),p.made,p.kills])}showEnd(G.won,G.why)}
 function showEnd(won,why){const g=G,p=G.players[0];banner('');sfx(won?'win':'lose');setTimeout(()=>{if(G!==g)return;$('tech').hidden=$('set').hidden=true;$('endT').textContent=won?'Victory!':'Defeat';$('endP').textContent=`${why} Time ${mmss(g.time)}. You gathered ${Math.floor(p.got)} resources, trained ${p.made} units and destroyed ${p.kills} enemies.`;$('again').textContent=NET.role?'Rematch':'Play again';$('again').hidden=NET.role==='guest';$('endW').hidden=NET.role!=='guest';$('endLeave').hidden=!NET.role;$('end').hidden=false},1800)}
 let lastT=0,acc=0,fr=0;
@@ -967,12 +971,12 @@ $('again').onclick=()=>{if(NET.role==='host'){if(NET.link&&NET.link.open)hostSta
    Loaded last; the mouse handlers hand every touch pointer over to these functions. */
 const TP=new Map();let TG=null;
 const wAt=(x,y)=>({x:cam.x+x/cam.zoom,y:cam.y+y/cam.zoom});
-function setTouch(on){UI.touch=on;document.body.classList.toggle('touch',on);UI.sig='';UI.m.in=false;if(!on){UI.area=false;UI.rallyArm=false}resize()}
+function setTouch(on){UI.touch=on;document.body.classList.toggle('touch',on);UI.sig='';UI.m.in=false;if(!on){UI.area=false;UI.rallyArm=false}fitScreen()}
 function zoomTo(z,sx,sy){z=Math.max(1,Math.min(5,z));const w=wAt(sx,sy);cam.zoom=z;cam.x=w.x-sx/z;cam.y=w.y-sy/z;resize()}
-function tDown(ev){if(!UI.touch)setTouch(true);if(!G||UI.paused||G.over)return;ev.preventDefault();if(ev.isPrimary)TP.clear();try{view.setPointerCapture(ev.pointerId)}catch(e){}TP.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
-  if(TP.size===1){const w=wAt(ev.clientX,ev.clientY);TG={x:ev.clientX,y:ev.clientY,cx:cam.x,cy:cam.y,w,moved:false};if(UI.place==='wall'){UI.wall=[tOf(w.x),tOf(w.y)];UI.w=w}}
+function tDown(ev){if(!UI.touch)setTouch(true);if(!G||UI.paused||G.over)return;ev.preventDefault();if(ev.isPrimary)TP.clear();try{view.setPointerCapture(ev.pointerId)}catch(e){}TP.set(ev.pointerId,{x:pX(ev),y:pY(ev)});
+  if(TP.size===1){const w=wAt(pX(ev),pY(ev));TG={x:pX(ev),y:pY(ev),cx:cam.x,cy:cam.y,w,moved:false};if(UI.place==='wall'){UI.wall=[tOf(w.x),tOf(w.y)];UI.w=w}}
   else if(TP.size===2){const[a,b]=[...TP.values()];TG={pinch:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),z:cam.zoom,w:wAt((a.x+b.x)/2,(a.y+b.y)/2),moved:true};UI.drag=null;if(UI.place!=='wall')UI.wall=null}}
-function tMove(ev){const p=TP.get(ev.pointerId);if(!p||!TG)return;p.x=ev.clientX;p.y=ev.clientY;
+function tMove(ev){const p=TP.get(ev.pointerId);if(!p||!TG)return;p.x=pX(ev);p.y=pY(ev);
   if(TG.pinch){if(TP.size<2)return;const[a,b]=[...TP.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,z=Math.max(1,Math.min(5,Math.round(TG.z*Math.hypot(a.x-b.x,a.y-b.y)/TG.pinch*4)/4));if(z!==cam.zoom){cam.zoom=z;resize()}cam.x=TG.w.x-mx/cam.zoom;cam.y=TG.w.y-my/cam.zoom;clampCam();return}
   if(!TG.moved&&Math.hypot(p.x-TG.x,p.y-TG.y)<11)return;TG.moved=true;
   if(UI.place==='wall'){UI.w=wAt(p.x,p.y);return}
@@ -996,7 +1000,15 @@ function press(id,fn){const el=$(id);el.addEventListener('pointerup',e=>{const r
 press('qArmy',()=>{const a=own(0,e=>isMil(e)&&!DEFS[e.type].covert);if(a.length)choose(a);else say('No soldiers yet')});
 press('qIdle',nextIdle);press('qArea',()=>{UI.area=!UI.area;if(UI.area)say('Drag a box around your units')});press('qX',()=>{UI.sel.clear();UI.sig='';UI.amove=UI.rallyArm=UI.area=false});
 press('confY',commitTouch);press('confN',()=>{UI.place=null;UI.wall=null});
-$('rotX').onclick=()=>document.body.classList.add('noRotate');
+/* Android can go full screen and hold the phone in landscape, but only right after a tap, so do it as a match starts. iPhones have no such call and rely on fitScreen. */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#play,#netGo,#netJ,#again,[data-k]'),o=screen.orientation;if(!t||t.dataset.k&&G&&G.time>1||!isPhone()||!UI.side||!o||!o.lock||document.fullscreenElement||!document.documentElement.requestFullscreen)return;
+  document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>o.lock('landscape')).catch(()=>{})},true);
+/* browsers do not pass a sideways swipe to the action bar on a turned page, so scroll it here. A swipe also cancels the button under the finger. */
+let SW=null;$('acts').addEventListener('pointerdown',e=>{SW=SC.rot?{x:pX(e),s:$('acts').scrollLeft,id:e.pointerId,b:e.target.closest('.act'),on:false}:null});
+addEventListener('pointermove',e=>{if(!SW||e.pointerId!==SW.id)return;const d=pX(e)-SW.x;if(!SW.on&&Math.abs(d)>9){SW.on=true;if(SW.b&&SW.b.onpointercancel)SW.b.onpointercancel()}if(SW.on)$('acts').scrollLeft=SW.s-d});
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{SW=null});
+/* the keyboard can leave the page scrolled */
+document.addEventListener('focusout',()=>setTimeout(()=>{if(SC.rot)scrollTo(0,0)},50));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 /* stop music and time when the phone is locked or the tab is hidden */
 document.addEventListener('visibilitychange',()=>{TP.clear();TG=null;if(document.hidden){if(AU.ctx)AU.ctx.suspend();if(G&&!NET.role&&$('menu').hidden&&!UI.paused&&!G.over)pause()}else if(AU.ctx)AU.ctx.resume()});
