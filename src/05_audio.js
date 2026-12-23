@@ -1,0 +1,25 @@
+/* ===== 9. AUDIO - chiptune sequencer and sound effects ===== */
+const AU={ctx:null,on:true,step:0,next:0};
+const N2={C:0,D:2,E:4,F:5,G:7,A:9,B:11},/* each map bends the tune into its own scale */
+TUNE={desert:{E:-1,F:1,B:-1},highland:{F:-1,C:-1,G:0},green:{},roman:{},aegean:{E:-1,B:-1}},freq=n=>440*2**((N2[n[0]]+((G&&TUNE[G.map.theme][n[0]])||0)+(+n[1]+1)*12-69)/12);
+const SONG={
+A:{m:['D5 - A4 F4 - A4','C5 - G4 E4 - G4','D5 E5 F5 E5 D5 C5','A4 - - - - .','B4 - D5 G4 A4 B4','C5 - E5 A4 B4 C5','D5 C5 A4 G4 F4 E4','D4 - - D4 - .'],c:['D3 F4 A4','C3 E4 G4','D3 F4 A4','A2 E4 A4','G2 D4 G4','A2 E4 A4','C3 E4 G4','D3 F4 A4']},
+B:{m:['F5 - D5 F5 G5 A5','G5 - E5 C5 - E5','F5 E5 D5 C5 B4 A4','G4 A4 B4 C5 - -','D5 - F5 A5 - F5','G5 - E5 C5 D5 E5','F5 E5 D5 C5 A4 C5','D5 - - D5 - .'],c:['F2 A4 C5','C3 E4 G4','D3 F4 A4','G2 D4 G4','D3 F4 A4','C3 E4 G4','F2 A4 C5','D3 F4 A4']},
+C:{m:['A4 - - C5 - -','B4 - - G4 - -','A4 - C5 D5 - C5','A4 - - - - .','F4 - - A4 - -','G4 - - E4 - -','F4 G4 A4 G4 F4 E4','D4 - - - - .'],c:['D3 F4 A4','G2 D4 G4','D3 F4 A4','A2 E4 A4','F2 A4 C5','C3 E4 G4','G2 D4 G4','D3 F4 A4']}};
+const ORDER='AABBCABC';
+function audioInit(){if(AU.ctx){AU.ctx.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=AU.ctx=new C();AU.mus=c.createGain();AU.mus.gain.value=AU.on?.5:0;AU.mus.connect(c.destination);AU.sfx=c.createGain();AU.sfx.gain.value=.6;AU.sfx.connect(c.destination);
+  const b=AU.noise=c.createBuffer(1,c.sampleRate/2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.next=c.currentTime+.1;setInterval(sched,60)}
+function tone(f,t,d,v,type,out,f2){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)}
+function hiss(t,d,v,f,out,type='bandpass'){const c=AU.ctx,s=c.createBufferSource(),g=c.createGain(),q=c.createBiquadFilter();s.buffer=AU.noise;q.type=type;q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(q).connect(g).connect(out);s.start(t,Math.random()*.2,d+.02)}
+function sched(){const c=AU.ctx;if(c.state!=='running')return;if(AU.next<c.currentTime-.3)AU.next=c.currentTime+.05;const E=.172;
+  while(AU.next<c.currentTime+.25){const s=AU.step,bar=(s/6|0)%8,b=s%6,sec=(s/48|0)%ORDER.length,P=SONG[ORDER[sec]],t=AU.next,o=AU.mus,row=P.m[bar].split(' '),ch=P.c[bar].split(' '),soft=ORDER[sec]==='C';
+    const n=row[b];if(n!=='-'&&n!=='.'){let l=1;while(b+l<6&&row[b+l]==='-')l++;tone(freq(n),t,E*l*1.05,soft?.1:.13,soft?'triangle':'square',o);if(sec%2)tone(freq(n)/2,t,E*l,.05,'square',o)}
+    if(b===0||b===3)tone(freq(ch[0])*(b?1.5:1),t,E*2.4,.26,'triangle',o);
+    if(b===2||b===5||(!soft&&b===1))for(const k of ch.slice(1))tone(freq(k),t,E*.8,.035,'sawtooth',o);
+    if(!soft||bar%2===0&&b===0){if(b===0)tone(120,t,.14,.4,'sine',o,45);if(b===3)hiss(t,.09,.16,1800,o);if(b%3===2)hiss(t,.03,.07,7000,o,'highpass')}
+    AU.next+=E;AU.step++}}
+const lastS={};
+const FAR=new Set(['sword','arrow','gun','cannon','launch','crash']);
+function sfx(n,e){if(NET.role==='host'&&e&&FAR.has(n)&&(NET.sn[n]=(NET.sn[n]||0)+1)<4)NET.ev.push(['s',n,e.x|0,e.y|0]);if(!AU.ctx||AU.ctx.state!=='running')return;if(e&&(e.x<cam.x-40||e.y<cam.y-40||e.x>cam.x+view.width+40||e.y>cam.y+view.height+40||e.x!==undefined&&!seesTile(0,tOf(e.x),tOf(e.y))))return;const t=AU.ctx.currentTime,o=AU.sfx;if(t-(lastS[n]||0)<.07)return;lastS[n]=t;
+  ({select:()=>tone(660,t,.07,.12,'square',o),order:()=>{tone(440,t,.06,.1,'square',o);tone(587,t+.05,.07,.1,'square',o)},err:()=>tone(150,t,.16,.14,'square',o),chop:()=>{hiss(t,.05,.13,900,o);tone(180,t,.05,.09,'triangle',o)},mine:()=>tone(1500,t,.05,.045,'square',o),pick:()=>hiss(t,.05,.05,3000,o),build:()=>tone(260,t,.05,.1,'square',o,160),sword:()=>{hiss(t,.06,.14,4200,o);tone(950,t,.05,.05,'square',o)},arrow:()=>hiss(t,.11,.12,2500,o),ready:()=>{tone(523,t,.1,.12,'square',o);tone(784,t+.09,.14,.12,'square',o)},done:()=>[523,659,784].forEach((f,i)=>tone(f,t+i*.09,.15,.12,'square',o)),horn:()=>{tone(196,t,.35,.2,'sawtooth',o);tone(294,t+.3,.55,.2,'sawtooth',o)},crash:()=>{hiss(t,.45,.5,300,o,'lowpass');tone(90,t,.35,.3,'square',o,35)},gun:()=>{hiss(t,.05,.2,1700,o);tone(320,t,.04,.08,'square',o,120)},cannon:()=>{hiss(t,.22,.4,420,o,'lowpass');tone(120,t,.18,.25,'square',o,40)},launch:()=>hiss(t,.7,.28,900,o),boom:()=>{hiss(t,.4,.45,500,o,'lowpass');tone(80,t,.3,.25,'triangle',o,30)},alarm:()=>[0,.22,.44].forEach(d=>tone(880,t+d,.16,.14,'square',o,620)),age:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,t+i*.1,.28,.14,'square',o)),coin:()=>{tone(988,t,.06,.1,'square',o);tone(1319,t+.06,.12,.1,'square',o)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.16,.4,.18,'square',o)),lose:()=>[392,330,262,196].forEach((f,i)=>tone(f,t+i*.22,.45,.18,'square',o))})[n]?.()}
+
