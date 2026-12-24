@@ -60,7 +60,7 @@ function show(ev){for(const[k,X,Y,s,d]of ev){
   else if(k==='shout'){const cap=speak(d[0],'hit');if(cap)bubble(cap,d[1],SIDE[s].d)}
   else if(k==='rage'){bubble(speak('napoleon','max',1),d,SIDE[s].d,2.6);VW.shake=Math.max(VW.shake,.3);puff(X,Y-2,8,['#ff5e4d','#ffb02e'],.9,.6)}
   else if(k==='flex'){clip('stomp',.6)||sfx('flex');bubble(speak('gymbro','flex',1),d[1],SIDE[s].d);fx(.5,(f,k)=>{x.globalAlpha=1-f;x.strokeStyle='#ff4f7b';x.lineWidth=k*.3;x.beginPath();x.ellipse(sx(X),sy(Y),2.6*k*f,1.7*k*f,0,0,7);x.stroke();x.globalAlpha=1},true)}
-  else if(k==='revive'){sfx('revive');const cap=speak('rasputin','back',1);puff(X,Y-1,9,['#b06bff','#fff'],1,.7);fx(1.1,(f,k)=>{x.globalAlpha=1-f*f;txt(cap,sx(X),sy(Y-3)-f*k*.5,k*.75,'#d9b8ff');x.globalAlpha=1})}
+  else if(k==='revive'){const cap=speak('rasputin','back',1);puff(X,Y-1,9,['#b06bff','#fff'],1,.7);fx(1.1,(f,k)=>{x.globalAlpha=1-f*f;txt(cap,sx(X),sy(Y-3)-f*k*.5,k*.75,'#d9b8ff');x.globalAlpha=1})}
   else if(k==='die'){if(d==='raccoon'||!clip('faaah',.42,1.6,.12))sfx('die');puff(X,Y-.6,8,['#fff','#c9c3dd'],.8);fx(.9,(f,k)=>{x.globalAlpha=1-f;txt('💀',sx(X),sy(Y-1)-f*k*1.6,k*.9,'#fff',INK,0);x.globalAlpha=1})}
   else if(k==='leak'){VW.shake=.35;puff(X,Y,16,['#8fe3ff','#ff8fb3','#ffe96b','#fff'],2,.6);const w=['LOL','???','SEEN','DELETE THIS','WHO SENT THAT','💀'][rnd()*6|0];fx(1,(f,k)=>{x.globalAlpha=1-f*f;txt(w,clamp(sx(X),k*4,VW.w-k*4),sy(Y)-f*k*1.5,k*1.1,'#fff');x.globalAlpha=1})}
   else if(k==='wifi'){sfx('wifi');AU.mute=AU.ctx?AU.ctx.currentTime+2.8:0;speak('announcer','offline',1)}else if(k==='online'){sfx('online');say('Back online')}

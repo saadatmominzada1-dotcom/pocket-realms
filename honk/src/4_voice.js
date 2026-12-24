@@ -2,7 +2,7 @@
    Each line is "speech bubble|what the robot reads". pitch and rate are the robot's settings. */
 const CASTV={
   napoleon:{clip:{in:['rage0','RAAAAGH!'],hit:['rage1','GRAAAH!'],max:['rage2','I AM NOT SHOOORT!']}},
-  rasputin:{pitch:.2,rate:.85,in:['Good evening|Good evening.'],hit:['So weak|So weak.'],back:['STILL ALIVE!|Still alive!','Doctors hate me|Doctors hate me.']},
+  rasputin:{tune:{in:['squat','HEY!',2.1],hit:['squatS','HEY!',.7]},clip:{back:['alive',"I'M ALIIIVE!"]}},
   cleopatra:{clip:{in:['spit','Hawk tuah! Spit on that thing'],hit:['hawk','HAWK TUAH!'],charm:['hawk','HAWK TUAH! You are mine now']}},
   gymbro:{clip:{in:['yeah','YEAH BUDDY!'],flex:['light','LIGHT WEIGHT!'],hit:['yeah','YEAH BUDDY!']}},
   goose:{fx:'honk',cap:'HONK!'},
@@ -13,6 +13,7 @@ const CASTV={
 let voiceTill=0,lastV=0;
 /* says a line if there is room for it, and returns the text for the speech bubble */
 function speak(who,kind,force){const V=CASTV[who],c=AU.ctx;if(!V)return;if(V.fx){sfx(V.fx);return V.cap}
+  const tu=V.tune&&V.tune[kind];if(tu){const c0=c&&c.state==='running'?c.currentTime:0;if(c0&&(force||c0>voiceTill+.12)){sfx(tu[0]);voiceTill=c0+tu[2];hushBand(c0)}return tu[1]}
   const rec=V.clip&&V.clip[kind],on=AU.voice&&c&&c.state==='running',t=on?c.currentTime:0;if(rec){if(!on)return rec[1];if(!force&&t<voiceTill+.12)return;const d=clip(rec[0],.75,force?0:4,.02);if(d){voiceTill=t+d;hushBand(t)}return rec[1]}
   const L=V[kind];if(!L)return;const[cap,say]=L[Math.random()*L.length|0].split('|'),S=window.speechSynthesis,n=performance.now();if(!on||!S||document.hidden)return cap;if(S.speaking||t<voiceTill||n-lastV<(force?600:2600))return cap;lastV=n;
   try{const u=new SpeechSynthesisUtterance(say);u.lang='en-US';u.pitch=V.pitch;u.rate=V.rate;u.volume=.85;S.speak(u)}catch(e){}return cap}

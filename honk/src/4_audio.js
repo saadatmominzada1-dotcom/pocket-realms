@@ -36,6 +36,10 @@ const SFX={
   err:t=>tone(150,t,.16,.16,'square'),tick:t=>tone(1000,t,.05,.1,'square'),tap:t=>tone(700,t,.05,.08,'square',AU.s,900),
   trombone:t=>[[311,0,.28],[294,.3,.28],[277,.6,.28],[262,.9,1]].forEach(([f,d,l],i)=>kazoo(f*.75,t+d,l,.17,AU.s,i===3?f*.6:0)),
   boom:t=>{tone(95,t,1.7,.75,'sine',AU.s,26);tone(140,t,.25,.5,'triangle',AU.s,40);hiss(t,.7,.6,260,'lowpass')},
+  /* an original squat-dance riff: stamping bass, kazoo on top, and everybody shouts hey */
+  hey:t=>{for(const f of[196,247,294,370])tone(f*1.15,t,.2,.15,'sawtooth',AU.s,f*.9);hiss(t,.16,.5,1700);hiss(t,.05,.5,3200)},
+  squat:t=>{const E=.125,m='D5 A4 D5 E5 F5 E5 D5 - G5 F5 E5 F5 A5 - D5 -'.split(' '),b='D3 A3 D3 A3 G3 D4 A3 A2'.split(' ');m.forEach((n,i)=>{if(n!=='-')kazoo(freq(n),t+i*E,E*(m[i+1]==='-'?1.7:.9),.27)});b.forEach((n,i)=>{tone(freq(n),t+i*E*2,E*1.1,.5,'triangle');hiss(t+i*E*2+E,.05,.35,2300)});SFX.hey(t+E*15)},
+  squatS:t=>{const E=.11;['A4','D5','F5','A5'].forEach((n,i)=>{kazoo(freq(n),t+i*E,E*.9,.27);if(!(i%2))tone(freq('D3'),t+i*E,E,.5,'triangle')});SFX.hey(t+E*4)},
   win:t=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>kazoo(f,t+i*.13,i===6?.7:.13,.13));SFX.cheer(t+.3)},
   lose:t=>{SFX.trombone(t);SFX.boo(t+.5)}};
 function sfx(k,delay=0){if(!AU.ctx||AU.ctx.state!=='running'||!SFX[k])return;const t=AU.ctx.currentTime;if(t-(lastS[k]||-1)<.08)return;lastS[k]=t;SFX[k](t+delay)}
