@@ -12,7 +12,7 @@ const CASTV={
   announcer:{pitch:.9,rate:1.05,fight:['|Fight!'],wild:['|The crowd goes wild!'],fall:['|Tower down.'],mine:['|Your tower is down.'],extra:['|Extra time!'],offline:['|You are offline.'],leak:['|Group chat leaked.'],win:['|You win. The crowd is on its feet.'],lose:['|You lost. Honk.'],tie:['|It is a tie. Everyone is embarrassed.']}};
 let voiceTill=0,lastV=0;
 /* says a line if there is room for it, and returns the text for the speech bubble */
-function speak(who,kind,force){const V=CASTV[who],c=AU.ctx;if(!V)return;if(V.fx){sfx(V.fx);return V.cap}
+function speak(who,kind,force){const V=CASTV[who],c=AU.ctx;if(!V)return;const own=OWN[who+':'+kind];if(own){const c0=c.currentTime,cp=V.cap||V.tune&&V.tune[kind]&&V.tune[kind][1]||V.clip&&V.clip[kind]&&V.clip[kind][1]||V[kind]&&V[kind][0].split('|')[0]||'';if(force||c0>voiceTill+.12){const d=playOwn(who+':'+kind);if(d){voiceTill=c0+d;hushBand(c0)}}return cp}if(V.fx){sfx(V.fx);return V.cap}
   const tu=V.tune&&V.tune[kind];if(tu){const c0=c&&c.state==='running'?c.currentTime:0;if(c0&&(force||c0>voiceTill+.12)){sfx(tu[0]);voiceTill=c0+tu[2];hushBand(c0)}return tu[1]}
   const rec=V.clip&&V.clip[kind],on=AU.voice&&c&&c.state==='running',t=on?c.currentTime:0;if(rec){if(!on)return rec[1];if(!force&&t<voiceTill+.12)return;const d=clip(rec[0],.75,force?0:4,.02);if(d){voiceTill=t+d;hushBand(t)}return rec[1]}
   const L=V[kind];if(!L)return;const[cap,say]=L[Math.random()*L.length|0].split('|'),S=window.speechSynthesis,n=performance.now();if(!on||!S||document.hidden)return cap;if(S.speaking||t<voiceTill||n-lastV<(force?600:2600))return cap;lastV=n;
