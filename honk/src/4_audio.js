@@ -39,6 +39,3 @@ const SFX={
   win:t=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>kazoo(f,t+i*.13,i===6?.7:.13,.13));SFX.cheer(t+.3)},
   lose:t=>{SFX.trombone(t);SFX.boo(t+.5)}};
 function sfx(k,delay=0){if(!AU.ctx||AU.ctx.state!=='running'||!SFX[k])return;const t=AU.ctx.currentTime;if(t-(lastS[k]||-1)<.08)return;lastS[k]=t;SFX[k](t+delay)}
-/* the robot voice that reads out every bad meme video */
-const VP={napoleon:[1.6,1.25],rasputin:[.2,.85],cleopatra:[1.25,.95],gymbro:[.45,1.15],raccoons:[1.9,1.35],baldguy:[.55,.9],supermom:[1.3,1.2]};let lastV=0;
-function speak(text,who){const n=performance.now(),S=window.speechSynthesis;if(!AU.voice||!text||!S||n-lastV<2600||S.speaking||document.hidden)return;lastV=n;try{const u=new SpeechSynthesisUtterance(text),p=VP[who]||[.9,1.05];u.lang='en-US';u.pitch=p[0];u.rate=p[1];u.volume=.85;S.speak(u)}catch(e){}}
