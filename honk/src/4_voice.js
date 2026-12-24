@@ -21,7 +21,7 @@ function mouth(line,V,sr){const seg=[],R=V.rate||1;let last=VOW.AH,pit=V.start||
     ph+=f0/sr;if(ph>=1){ph-=1;flip=-flip;jit=(Math.random()-.5)*(V.rasp||0)*1.6}
     /* the vocal cords: open, snap shut, sometimes every other beat is weak, which makes a growl */
     const o=.62,w=ph<o?(ph<o*.68?.5-.5*Math.cos(Math.PI*ph/(o*.68)):Math.cos(Math.PI/2*(ph-o*.68)/(o*.32))):0,dw=(w-prev)*sr/f0*.12;prev=w;const no=Math.random()*2-1,grow=1-(V.rasp||0)*(flip>0?0:.62);
-    let x=dw*grow*g+no*((V.breath||.05)*g*(.4+w)+h*.35);for(let q=0;q<4;q++)x=res(st[q],x);/* a yell is bright: tilt the balance from chest to face */const e1=x-.96*px;px=x;const e2=e1-.9*py;py=e1;const A=V.air===undefined?.6:V.air,br=e1*(1-A)*5+e2*A*9;const nz=res(st[4],no)*n*NOISE*(A/.75)**2.2;out[j]=br+nz}
+    let x=dw*grow*g+no*((V.breath||.05)*g*(.4+w)+h*.35);for(let q=0;q<4;q++)x=res(st[q],x);/* a yell is bright: tilt the balance from chest to face */const e1=x-.96*px;px=x;const e2=e1-.9*py;py=e1;const A=V.air===undefined?.6:V.air,br=e1*(1-A)*5+e2*A*9;const nz=res(st[4],no)*n*NOISE*(A/.75)**2.2*(V.hush||1);out[j]=br+nz}
   let pk=0;for(const v of out)pk=Math.max(pk,Math.abs(v));const dr=V.drive||1.6;for(let j=0;j<N;j++)out[j]=Math.tanh(out[j]/pk*dr)/Math.tanh(dr)*Math.min(1,(N-j)/(sr*.03));return out}
 /* add a second or third voice on top, and an arena echo for the announcer */
 function perform(line,V,sr){const L=(V.choir||[[1,1,0]]).map(([p,t,d])=>[mouth(line,{...V,hz:V.hz*p,tract:(V.tract||1)*t},sr),Math.round(d*sr)]),tail=V.echo?Math.round(.55*sr):0,N=Math.max(...L.map(([a,d])=>a.length+d))+tail,o=new Float32Array(N);for(const[a,d]of L)for(let i=0;i<a.length;i++)o[i+d]+=a[i]/L.length**.6;if(V.echo){const D=Math.round(.15*sr);for(let i=D;i<N;i++)o[i]+=o[i-D]*V.echo}let pk=0;for(const v of o)pk=Math.max(pk,Math.abs(v));for(let i=0;i<N;i++)o[i]*=.92/pk;return o}
@@ -30,13 +30,13 @@ const CASTV={
   napoleon:{hz:390,tract:1.5,air:.75,rate:1.15,rasp:.12,vib:.5,drive:2.6,
     in:["CHAAARGE!|CH:110 AA:480/11 R:90 JH/14","I AM NOT SHORT!|AY:170/2 AE M N AA:210/9 T _:60 SH:120 AO:230/13 R T/6","MON HAT!|M OW:150/3 N _:40 H:90 AE:340/12 T/8"],hit:["HA!|H:70 AA:230/10","TAKE THAT!|T EY:180/9 K DH AE:150/12 T/6","BIGGER!|B IH G ER:260/13"]},
   /* a cellar door that learned to laugh */
-  rasputin:{hz:98,tract:.98,air:.5,rate:.9,rasp:.4,vib:.9,vibr:4.5,drive:1.9,
+  rasputin:{hz:98,hush:.5,tract:.98,air:.5,rate:.9,rasp:.4,vib:.9,vibr:4.5,drive:1.9,
     in:["Good eeevning|G UH D _:60 IY:180/4 V N IH NG:220/-3","MWAHAHAHA|M W AA:190/2 H AA:170/5 H AA:170/3 H AA:360/-4"],hit:["Ha ha|H AA:200/3 H AA:240/-2","So weak|S OW:200/2 _:40 W IY:210/6 K/0"],back:["STILL ALIIIVE!|S T IH:120/2 L _:50 AH L AY:520/9 V/-2","Nope.|N OW:480/7 P/-3","Doctors hate me|D AO:180/3 K T ER _:50 H EY:170/6 T S M IY:260/0"]},
   /* every vowel is a red carpet */
   cleopatra:{hz:290,tract:1.3,air:.72,rate:.9,rasp:0,breath:.12,vib:.5,drive:1.3,
     in:["Hellooo|H EH L OW:560/-5","All mine|AO:220/7 L _:30 M AY:230/3 N:150/-3","Oooh, presents|UW:380/8 _:60 P R EH:160/3 Z AH N T S/-2"],hit:["Mwah!|M W AA:260/7","Ooh!|UW:260/6"],charm:["MINE NOW|M AY:420/8 N _:40 N AW:380/-4","Cute. Mine.|K Y UW:300/9 T _:60 M AY:240/4 N/-3"]},
   /* 90 percent neck */
-  gymbro:{hz:160,tract:1,air:.75,rate:1.02,rasp:.5,vib:.2,drive:3.4,
+  gymbro:{hz:160,hush:.55,tract:1,air:.75,rate:1.02,rasp:.5,vib:.2,drive:3.4,
     in:["BROOO!|B R OW:620/7","LET'S GOOO!|L EH T S _:40 G OW:480/8","LEG DAY!|L EH G _:40 D EY:460/6"],hit:["HUH!|H AH:240/5","One more!|W AH:140/3 N _:30 M AO:260/7 R/2"],flex:["LIGHT WEIIIGHT!|L AY:160/3 T _:20 W EY:520/10 T/2","YEAH BUDDYYY!|Y EH:300/4 AH:180/9 B AH:180/4 D IY:380/11"]},
   goose:{hz:400,tract:1.35,air:.82,rate:1.05,rasp:.45,vib:.1,drive:3.6,loose:.7,in:["HONK!|H AA:210/4 NG:90/0 K","HONK HONK!|H AA:130/5 NG:60 K _:40 H AA:260/7 NG:90/1 K"],hit:["HONK!|H AA:130/5 NG:60/1 K"]},
   /* three small voices, one lie */
@@ -44,7 +44,7 @@ const CASTV={
     in:["We are one guy|W IY AA:110/4 R _:20 W AH:130/7 N _:20 G AY:380/-2","Hello fellow humans|H EH L OW:200/7 _:50 F EH L OW:180/3 _:20 H Y UW:140/6 M AH N Z/0"],hit:["Hiya!|H IY:110/6 Y AA:180/2"],die:["SCATTER!|S K AE:180/9 T ER:380/14","RUUUN!|R AH:420/13 N/8","CHEESE IT!|CH IY:160/8 Z _:30 IH T/12"]},
   raccoon:{hz:640,tract:1.7,air:.7,rate:1.3,rasp:.05,vib:.4,drive:2,in:["Yeee!|Y IY:200/9"],hit:["Yah!|Y AE:110/8"]},
   /* late night radio, very pleased with himself */
-  baldguy:{hz:128,tract:1.02,air:.55,rate:.85,rasp:.05,breath:.1,vib:.3,drive:1.3,
+  baldguy:{hz:128,hush:.28,tract:1.02,air:.55,rate:.85,rasp:.05,breath:.1,vib:.3,drive:1.3,
     in:["Ohhh yeah|OW:360/5 _:50 Y EH:420/-4 AH:150/-6","Hello, sunshine|H EH L OW:260/4 _:60 S AH N SH AY:360/-3 N/-6"],hit:["Too bright?|T UW:190/3 _:30 B R AY:480/8 T/-2","Shiiine|SH AY:620/7 N:160/-4","You're welcome|Y UH R _:20 W EH:140/2 L K AH M/-4"]},
   /* can be heard three streets away */
   supermom:{hz:350,tract:1.28,air:.7,rate:1.08,rasp:.12,vib:.6,drive:2.6,
