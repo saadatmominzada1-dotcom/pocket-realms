@@ -3,7 +3,7 @@
 const CASTV={
   napoleon:{pitch:1.6,rate:1.25,in:['CHARGE!|Charge!','I AM NOT SHORT!|I am not short!'],hit:['CHARGE!|Charge!','TAKE THAT!|Take that!']},
   rasputin:{pitch:.2,rate:.85,in:['Good evening|Good evening.'],hit:['So weak|So weak.'],back:['STILL ALIVE!|Still alive!','Doctors hate me|Doctors hate me.']},
-  cleopatra:{pitch:1.25,rate:.95,in:['Hello, peasants|Hello, peasants.'],hit:['All mine|All mine.'],charm:['MINE NOW|You work for me now.']},
+  cleopatra:{clip:{in:['spit','Hawk tuah! Spit on that thing'],hit:['hawk','HAWK TUAH!'],charm:['hawk','HAWK TUAH! You are mine now']}},
   gymbro:{clip:{in:['yeah','YEAH BUDDY!'],flex:['light','LIGHT WEIGHT!'],hit:['yeah','YEAH BUDDY!']}},
   goose:{fx:'honk',cap:'HONK!'},
   raccoons:{pitch:1.9,rate:1.35,in:['WE ARE ONE GUY|We are one normal guy.','Hello fellow humans|Hello, fellow humans.'],hit:['WE ARE ONE GUY|We are one normal guy.']},
