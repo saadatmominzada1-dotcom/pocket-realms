@@ -15,7 +15,7 @@ function play(s,i,x,y){const p=G.p[s],k=p.hand[i],c=CARDS[k];if(G.over||!c||p.cl
   if(c.unit){for(const t of G.units)if(t.tower&&!t.dead){const r=TOWERS[t.k].size+.5,d=Math.hypot(x-t.x,y-t.y);if(d<r){x=t.x+((x-t.x)/(d||1)||1)*r;y=t.y+((y-t.y)/(d||1))*r}}spawn(c.unit,s,x,y,.8)}
   else if(c.spell==='wifi'){G.freeze=c.time;note('wifi',9,14,s)}
   else G.shots.push({k:'leak',s,x,y,sx:x,sy:y,wait:.7,life:.7});return true}
-function spawn(k,s,x,y,dep){const D=UNITS[k],p=G.p[s],u={id:G.id++,k,s,x:clamp(x,.5,AW-.5),y:clamp(y,.5,AH-.5),hp:D.hp,max:D.hp,cool:.35,dep,stun:0,slow:0,atk:0,rage:0,lives:D.lives||0,charm:D.charm?2:0,flex:D.flex||0,buff:p.wild>0?1.3:1,home:s,taken:0,face:s?-1:1,said:0};G.units.push(u);return u}
+function spawn(k,s,x,y,dep){const D=UNITS[k],p=G.p[s],u={id:G.id++,k,s,x:clamp(x,.5,AW-.5),y:clamp(y,.5,AH-.5),hp:D.hp,max:D.hp,cool:.35,dep,stun:0,slow:0,atk:0,rage:0,lives:D.lives||0,charm:D.charm?2:0,flex:D.flex||0,buff:p.wild>0?1.3:1,home:s,taken:0,face:s?-1:1,said:G.t-3.4};G.units.push(u);return u}
 function hype(s,n){const p=G.p[s];if(p.wild>0)return;p.hype=Math.min(100,p.hype+n);if(p.hype>=100){p.hype=0;p.wild=RULES.wild;for(const u of mine(s,false))u.buff=1.3;note('wild',9,s?6:22,s)}}
 function hurt(t,d,s){if(t.dead||G.over)return;t.hp-=d;t.hit=.12;if(t.tower)t.awake=true;if(t.hp>0)return;
   if(t.lives>0){t.lives--;t.hp=t.max=Math.round(UNITS[t.k].hp*(t.lives?.8:.6));t.dep=1;t.stun=0;note('revive',t.x,t.y,t.s);return}
