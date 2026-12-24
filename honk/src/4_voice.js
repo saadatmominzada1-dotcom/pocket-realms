@@ -1,7 +1,7 @@
 /* ===== 4b. VOICES: the browser's own robot reader, plus the recorded clips =====
    Each line is "speech bubble|what the robot reads". pitch and rate are the robot's settings. */
 const CASTV={
-  napoleon:{pitch:1.6,rate:1.25,in:['CHARGE!|Charge!','I AM NOT SHORT!|I am not short!'],hit:['CHARGE!|Charge!','TAKE THAT!|Take that!']},
+  napoleon:{clip:{in:['rage0','RAAAAGH!'],hit:['rage1','GRAAAH!'],max:['rage2','I AM NOT SHOOORT!']}},
   rasputin:{pitch:.2,rate:.85,in:['Good evening|Good evening.'],hit:['So weak|So weak.'],back:['STILL ALIVE!|Still alive!','Doctors hate me|Doctors hate me.']},
   cleopatra:{clip:{in:['spit','Hawk tuah! Spit on that thing'],hit:['hawk','HAWK TUAH!'],charm:['hawk','HAWK TUAH! You are mine now']}},
   gymbro:{clip:{in:['yeah','YEAH BUDDY!'],flex:['light','LIGHT WEIGHT!'],hit:['yeah','YEAH BUDDY!']}},

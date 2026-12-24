@@ -32,7 +32,7 @@ function strike(u,t,D){const p=u.buff*(1+u.rage*.09),d=D.dmg*p;u.atk=.45;if(Math
   if(D.beam){const a=Math.atan2(t.y-u.y,t.x-u.x);note('beam',u.x,u.y,u.s,[Math.round(a*100)/100,u.id]);for(const e of G.units)if(foe(u,e)&&!(e.dep>0)){const q=Math.atan2(e.y-u.y,e.x-u.x);let g=Math.abs(q-a);if(g>Math.PI)g=2*Math.PI-g;if(dist(u,e)<D.range+1&&g<.42){hurt(e,d,u.s);if(!e.tower)e.stun=Math.max(e.stun,D.beam)}}}
   else if(D.charm&&u.charm<=0&&!t.tower&&!t.taken){u.charm=D.charm;t.home=t.s;t.s=u.s;t.taken=D.charmFor;t.stun=.4;note('charm',t.x,t.y,u.s,t.id)}
   else if(D.shot){G.shots.push({k:D.shot,s:u.s,x:u.x,y:u.y-.6,to:t.id,d,splash:D.splash,slow:D.slow});note('shoot',u.x,u.y,u.s,D.shot);if(D.heal){const h=mine(u.s,false).filter(e=>e!==u&&e.hp<e.max&&dist(e,u)<5.5).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]||(u.hp<u.max?u:null);if(h){h.hp=Math.min(h.max,h.hp+D.heal*u.buff);note('heal',h.x,h.y,u.s)}}}
-  else{hurt(t,d,u.s);note('hit',t.x,t.y,u.s,u.k);if(D.rage&&u.rage<10)u.rage++}
+  else{hurt(t,d,u.s);note('hit',t.x,t.y,u.s,u.k);if(D.rage&&u.rage<10&&++u.rage===5){u.said=G.t+6;note('rage',u.x,u.y,u.s,u.id)}}
   if(G.t-u.said>6){u.said=G.t+rnd()*3;note('shout',u.x,u.y,u.s,[u.k,u.id])}}
 function step(){if(!G||G.over)return;G.t+=DT;const g=G;
   for(let s=0;s<2;s++){const p=g.p[s];p.clout=Math.min(RULES.max,p.clout+DT/RULES.regen*cloutRate()*(s&&g.ai?g.ai.lv.regen:1));if(p.wild>0){p.wild-=DT;if(p.wild<=0)for(const u of mine(s,false))u.buff=1}else p.hype=Math.max(0,p.hype-RULES.hypeFade*DT)}
